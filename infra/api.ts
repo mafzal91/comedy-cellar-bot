@@ -93,6 +93,10 @@ api.route("POST /api/reservation/{timestamp}", {
 });
 
 // ---- Comics -----
+api.route("GET /api/stats", {
+  handler: `${functionDir}/stats.list`,
+  link: [dbCreds.dbUrl],
+});
 
 api.route("GET /api/comics", {
   handler: `${functionDir}/comics/index.list`,

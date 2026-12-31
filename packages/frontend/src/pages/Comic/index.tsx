@@ -1,3 +1,4 @@
+import { ComicStats } from "../Stats";
 import ComicBannerImage from "./ComicBannerImage";
 import ComicNotification from "./ComicNotification";
 import { Comic as ComicType } from "../../types";
@@ -93,7 +94,7 @@ export default function Comic() {
 
           <UpcomingShows comicId={comicId} />
 
-          {/* <AlongsideComics /> */}
+          <ComicStats id={comicId} />
         </div>
       </div>
     </div>

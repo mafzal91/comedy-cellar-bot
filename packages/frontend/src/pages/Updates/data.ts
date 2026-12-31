@@ -31,6 +31,11 @@ export const updates: Update[] = [
     text: "Choose “Share lineup” to preview a graphic with the comics, date, time, and venue. Download it as a PNG for the group chat or share it directly on supported devices.",
   },
   {
+    date: "December 2026",
+    title: "Introducing the Cellar Index",
+    text: "Who gets booked most often? Which comics share the most lineups? Open Stats to explore the leaderboard, compare two comics, or browse past lineups by date. Sort by bookings, nights, or streaks and the columns stay put. Visit a comic’s profile to see a year of booking activity and their most frequent venues and showtimes. No account needed.",
+  },
+  {
     date: "September 2026",
     title: "Tickets for Specially Ticketed Shows",
     text: "Some shows, like special events, are ticketed through a partner such as Fever instead of the Comedy Cellar's reservation system. Those shows now say \"Get Tickets\" and take you straight to the ticket page, rather than a reservation form that can't book them.",
