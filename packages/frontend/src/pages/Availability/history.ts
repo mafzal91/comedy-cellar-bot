@@ -9,7 +9,7 @@ export type Check = {
 export function histories(checks: Check[]) {
   const groups = new Map<string, Check[]>();
   for (const check of checks) {
-    const key = check.showId + "-" + check.startsAt;
+    const key = `${check.showId}-${check.startsAt}`;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(check);
   }

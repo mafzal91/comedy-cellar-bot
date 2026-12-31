@@ -36,7 +36,7 @@ export async function handler() {
   while (moreShows) {
     const futureDays = getFutureDatesByDay(days, dateOfLastShow.jsTimestamp);
     const nextDayToFetch = futureDays[futureDays.length - 1];
-    const data = await handleShowDetails({ date: nextDayToFetch });
+    const data = await handleShowDetails({ date: nextDayToFetch, scheduled: IS_CRON });
     console.log(dateForLogging, "Cron Data", data);
 
     if (data.shows.length) {

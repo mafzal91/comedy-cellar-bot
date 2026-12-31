@@ -1,10 +1,6 @@
-import { addDays, endOfDay, getUnixTime, startOfDay } from "date-fns";
-
-import { getFutureDatesByDay } from "@core/getFutureDatesByDay";
-import { getLastShow } from "@core/models/show";
+import { formatInTimeZone } from "date-fns-tz";
 import { handleLineUp } from "@core/handleLineUp";
 import { handleShowDetails } from "@core/handleShowDetails";
-import { parseTimestampString } from "@core/utils";
 import { sendEmail } from "@core/email";
 import { sleep } from "@core/common/sleep";
 
@@ -17,7 +13,7 @@ async function withRetry<T>(
   operation: () => Promise<T>,
   operationName: string,
   maxRetries = MAX_RETRIES,
-  delay = RETRY_DELAY
+  delay = RETRY_DELAY,
 ): Promise<T> {
   let lastError: Error;
 
@@ -28,7 +24,7 @@ async function withRetry<T>(
       lastError = error;
       console.error(
         `Attempt ${attempt}/${maxRetries} failed for ${operationName}:`,
-        error.message
+        error.message,
       );
 
       if (attempt < maxRetries) {
@@ -46,46 +42,25 @@ export async function handler() {
     return;
   }
 
-  const today = new Date();
-  const startOfToday = startOfDay(today);
-  const startOfTodayUnixTimestamp = getUnixTime(startOfToday);
-  const [lastKnownShow] = await getLastShow();
-
-  const dateOfLastShow = parseTimestampString({
-    timestamp: `${lastKnownShow.timestamp}`,
-  });
-
-  const startDate = startOfTodayUnixTimestamp;
-  const endDate = getUnixTime(
-    addDays(endOfDay(new Date(dateOfLastShow.jsTimestamp)), 0)
-  );
-
-  const differenceInSeconds = endDate - startOfTodayUnixTimestamp;
-  const differenceInDays = Math.round(differenceInSeconds / 86400);
-  const dates = getFutureDatesByDay(differenceInDays, startDate * 1000);
-
+  const date = formatInTimeZone(new Date(), "America/New_York", "yyyy-MM-dd");
   try {
-    for (const date of [dates[0]]) {
-      console.log("fetching", date);
+    console.log("fetching", date);
 
-      const results = await Promise.allSettled([
-        withRetry(() => {
-          return handleShowDetails({ date });
-        }, `handleShowDetails for date ${date}`),
-        withRetry(() => {
-          return handleLineUp({ date });
-        }, `handleLineUp for date ${date}`),
-      ]);
+    const results = await Promise.allSettled([
+      withRetry(() => {
+        return handleShowDetails({ date, scheduled: IS_CRON });
+      }, `handleShowDetails for date ${date}`),
+      withRetry(() => {
+        return handleLineUp({ date });
+      }, `handleLineUp for date ${date}`),
+    ]);
 
-      // Check if any operations failed
-      const failures = results.filter((result) => result.status === "rejected");
+    // Check if any operations failed
+    const failures = results.filter((result) => result.status === "rejected");
 
-      if (failures.length > 0) {
-        const errors = failures.map((f) => (f as PromiseRejectedResult).reason);
-        throw new Error(`Operations failed:\n${errors.join("\n")}`);
-      }
-
-      await sleep(7500);
+    if (failures.length > 0) {
+      const errors = failures.map((f) => (f as PromiseRejectedResult).reason);
+      throw new Error(`Operations failed:\n${errors.join("\n")}`);
     }
   } catch (e) {
     const errorMessage = `There was an error in the syncCron: ${e.message}\n\nStack Trace:\n${e.stack}`;

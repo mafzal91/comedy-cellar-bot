@@ -15,7 +15,7 @@ const formatter = new Intl.DateTimeFormat("en-US", {
 });
 const stamp = (seconds: number) => formatter.format(seconds * 1000);
 const seats = (n: number | null) =>
-  n === null ? "Unknown" : n === 0 ? "Sold out" : n + " left";
+  n === null ? "Unknown" : n === 0 ? "Sold out" : `${n} left`;
 
 function Timeline({
   history,
@@ -47,7 +47,7 @@ function Timeline({
       {reopenings > 0 && (
         <p>
           Seats became available again{" "}
-          {reopenings === 1 ? "once" : reopenings + " times"}.
+          {reopenings === 1 ? "once" : `${reopenings} times`}.
         </p>
       )}
       <details>
@@ -117,7 +117,7 @@ export default function Availability() {
             value={date}
             onChange={(e) => {
               if (e.currentTarget.value)
-                route("/availability?date=" + e.currentTarget.value);
+                route(`/availability?date=${e.currentTarget.value}`);
             }}
           />
         </label>
