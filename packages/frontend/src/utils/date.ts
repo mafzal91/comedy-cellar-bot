@@ -1,6 +1,5 @@
 import {
   format,
-  startOfDay,
   getDaysInMonth,
   startOfMonth as getStartOfMonth,
   endOfMonth as getEndOfMonth,
@@ -33,14 +32,16 @@ export const dayOfWeekToNumber = (dayOfWeek: string): number => {
 };
 
 export const getToday = () => {
-  return format(startOfDay(new Date()), "yyyy-MM-dd");
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "America/New_York",
+  }).format(new Date());
 };
 
 export const getPreviousMonthsDates = (currentDate: string) => {
   const [currentYear, currentMonth] = splitDate(currentDate);
   const previousMonth = currentMonth - 2;
   const previousMonthDates = getDatesInMonth(
-    format(new Date(currentYear, previousMonth, 1), "yyyy-MM-dd")
+    format(new Date(currentYear, previousMonth, 1), "yyyy-MM-dd"),
   );
   return previousMonthDates;
 };
@@ -49,7 +50,7 @@ export const getNextMonthsDates = (currentDate: string) => {
   // JS month values are 0 index based so 12 is december but january in JS
   const nextMonth = currentMonth;
   const nextMonthDates = getDatesInMonth(
-    format(new Date(currentYear, nextMonth, 1), "yyyy-MM-dd")
+    format(new Date(currentYear, nextMonth, 1), "yyyy-MM-dd"),
   );
   return nextMonthDates;
 };
@@ -70,7 +71,7 @@ export const getDatesInMonth = (date: string) => {
     endOfMonth,
     startDayOfMonth: toDayOfWeek(datesBetweenStartAndEnd[0]),
     endDayOfMonth: toDayOfWeek(
-      datesBetweenStartAndEnd[datesBetweenStartAndEnd.length - 1]
+      datesBetweenStartAndEnd[datesBetweenStartAndEnd.length - 1],
     ),
     datesBetweenStartAndEnd,
   };

@@ -35,7 +35,7 @@ const mapToDay = (days, isCurrentMonth) => {
 
 const getMonthName = (monthNumber) => {
   const date = new Date();
-  date.setMonth(monthNumber - 1);
+  date.setMonth(monthNumber - 1, 1);
 
   return date.toLocaleString("en-US", {
     month: "long",
@@ -43,30 +43,17 @@ const getMonthName = (monthNumber) => {
 };
 
 export function Calendar({ value, onChange }) {
-  const [selectedMonth, setSelectedMonth] = useState(() => {
-    const today = value;
-    return parseInt(
-      new Date(today).toLocaleDateString("en-US", {
-        month: "numeric",
-      }),
-      10
-    );
-  });
-
-  const [selectedYear, setSelectedYear] = useState(() => {
-    const today = value;
-    return parseInt(
-      new Date(today).toLocaleDateString("en-US", {
-        year: "numeric",
-      }),
-      10
-    );
-  });
+  const [selectedMonth, setSelectedMonth] = useState(() =>
+    Number(value.slice(5, 7)),
+  );
+  const [selectedYear, setSelectedYear] = useState(() =>
+    Number(value.slice(0, 4)),
+  );
 
   const days = useMemo(() => {
     const formatDate = format(
       new Date(selectedYear, selectedMonth - 1, 1),
-      "yyyy-MM-dd"
+      "yyyy-MM-dd",
     );
 
     const currentMonthDates = getDatesInMonth(formatDate);
@@ -74,16 +61,17 @@ export function Calendar({ value, onChange }) {
     const previousMonthsDates = getPreviousMonthsDates(formatDate);
 
     const numericStartOfMonth = dayOfWeekToNumber(
-      currentMonthDates.startDayOfMonth
+      currentMonthDates.startDayOfMonth,
     );
 
     let previousMonthDatesToDisplay =
       previousMonthsDates.datesBetweenStartAndEnd.slice(
-        previousMonthsDates.datesBetweenStartAndEnd.length - numericStartOfMonth
+        previousMonthsDates.datesBetweenStartAndEnd.length -
+          numericStartOfMonth,
       );
     let nextMonthDatesToDisplay = nextMonthDates.datesBetweenStartAndEnd.slice(
       0,
-      GRID_SIZE - (numericStartOfMonth + currentMonthDates.daysInMonth)
+      GRID_SIZE - (numericStartOfMonth + currentMonthDates.daysInMonth),
     );
 
     const calendarDays = [

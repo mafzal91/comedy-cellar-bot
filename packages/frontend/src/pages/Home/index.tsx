@@ -8,12 +8,14 @@ import { PageHeader } from "../../components/ui/PageHeader";
 import { SegmentedToggle } from "../../components/ui/SegmentedToggle";
 import { CompactLoader } from "./CompactLoader";
 import { CompactRow, GRID } from "./CompactRow";
-import type { ViewMode } from "./types";
+import { normalizeShow, type ViewMode } from "./types";
 import { getToday } from "../../utils/date";
-import { format, isPast } from "date-fns";
+import { format } from "date-fns";
 import { useEffect, useState } from "preact/hooks";
 import { useLocation } from "preact-iso";
-import { useQuery } from "@tanstack/react-query";
+import { addDays, defaults, hasSeats, matches, weekendDates } from "./filters";
+import { ShowFilters } from "./ShowFilters";
+import { useQueries } from "@tanstack/react-query";
 
 const VIEW_OPTIONS: { label: string; value: ViewMode }[] = [
   { label: "Relaxed", value: "relaxed" },
@@ -65,56 +67,61 @@ export default function Home() {
     }
   }, [query.date, route]);
 
-  const showData = useQuery<Show[]>({
-    queryKey: ["shows", query.date],
-    queryFn: async () => {
-      const showData = await fetchShows({ date: query.date });
-      return showData.shows;
-    },
-    enabled: !!query.date,
-    refetchOnWindowFocus: false,
-    retry: false,
+  const [filters, setFilters] = useState(defaults);
+  const today = getToday();
+  const tomorrow = addDays(today, 1);
+  const weekend = weekendDates(today);
+  const isWeekend = query.range === "weekend";
+  const dates = isWeekend ? weekend : query.date ? [query.date] : [];
+  const results = useQueries({
+    queries: dates.map((date) => ({
+      queryKey: ["shows", date],
+      queryFn: async (): Promise<Show[]> => (await fetchShows({ date })).shows,
+      refetchOnWindowFocus: false,
+      retry: false,
+    })),
   });
-
-  // Fetch lineups based on the selected date
-  const lineUpData = useQuery<LineUp[]>({
-    queryKey: ["lineUps", query.date],
-    queryFn: async () => {
-      const lineUpsData = await fetchLineUp({ date: query.date });
-      return lineUpsData.lineUps;
-    },
-    enabled: !!query.date,
-    refetchOnWindowFocus: false,
-    retry: false,
+  const lineupResults = useQueries({
+    queries: dates.map((date) => ({
+      queryKey: ["lineUps", date],
+      queryFn: async (): Promise<LineUp[]> =>
+        (await fetchLineUp({ date })).lineUps,
+      refetchOnWindowFocus: false,
+      retry: false,
+    })),
   });
-
-  if (!query.date) {
-    return null;
-  }
-
-  const findLineUp = (timestamp: number) => {
-    return lineUpData.data?.find((lineUp) => lineUp.timestamp === timestamp);
-  };
-
-  const handleDateChange = (date: string) => {
-    route(`?date=${date}`);
-  };
-
-  const shows = showData.data ?? [];
+  if (!query.date) return null;
+  const handleDateChange = (date: string) => route(`?date=${date}`);
+  const loading = results.some((r) => r.isLoading);
+  const lineUps: LineUp[] = lineupResults.flatMap((r) => r.data ?? []);
+  const findLineUp = (timestamp: number) =>
+    lineUps.find((l) => l.timestamp === timestamp);
+  const groups = results.map((r, i) => ({
+    date: dates[i],
+    shows: (r.data ?? []).map<Show>(normalizeShow),
+    error: r.isError,
+    loading: lineupResults[i].isLoading,
+  }));
+  const allShows: Show[] = groups.flatMap((g) => g.shows);
+  const now = Date.now();
+  const visible = groups.map((g) => ({
+    ...g,
+    shows: g.shows.filter((show) => matches(show, filters, now)),
+  }));
+  const shows = visible.flatMap((g) => g.shows);
   const showCount = shows.length;
-  const roomCount = new Set(shows.map((show) => show.roomId)).size;
-  const availableCount = shows.filter(
-    (show) => !show.soldout && !isPast(new Date(show.timestamp * 1000))
-  ).length;
+  const roomCount = new Set(shows.map((s) => s.roomId)).size;
+  const availableCount = shows.filter((s) => hasSeats(s, now)).length;
+  const Card = mode === "relaxed" ? Event : CompactRow;
 
-  const subline = showData.isLoading ? (
-    "Loading tonight's lineup…"
+  const subline = loading ? (
+    "Loading shows…"
   ) : (
     <>
       {showCount} {showCount === 1 ? "show" : "shows"} across {roomCount}{" "}
       {roomCount === 1 ? "room" : "rooms"} —{" "}
       <span className="font-bold text-success">
-        {availableCount} still available
+        {availableCount} with confirmed availability
       </span>
     </>
   );
@@ -122,15 +129,60 @@ export default function Home() {
   return (
     <div className="mx-auto w-full max-w-[1180px] bg-bg text-text">
       <PageHeader
-        eyebrow={formatEyebrowDate(query.date)}
-        title="Tonight at the Cellar"
+        eyebrow={
+          isWeekend
+            ? "Friday – Sunday · New York"
+            : formatEyebrowDate(query.date)
+        }
+        title={
+          isWeekend
+            ? "This Weekend at the Cellar"
+            : query.date === today
+              ? "Tonight at the Cellar"
+              : "Shows at the Cellar"
+        }
         subline={subline}
       />
 
+      <div className="mt-4 flex flex-wrap gap-2">
+        {[
+          ["Tonight", today],
+          ["Tomorrow", tomorrow],
+          ["This Weekend", weekend[0]],
+        ].map(([label, date]) => {
+          const range = label === "This Weekend";
+          return (
+            <button
+              type="button"
+              key={label}
+              className="rounded-pill border-hair border-line bg-surface px-3 py-2 text-sm font-semibold hover:bg-track aria-pressed:bg-brand aria-pressed:text-brand-fg"
+              aria-pressed={
+                range ? isWeekend : !isWeekend && date === query.date
+              }
+              onClick={() =>
+                range
+                  ? route(`?date=${date}&range=weekend`)
+                  : handleDateChange(date)
+              }
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
       <div className="mt-7 grid grid-cols-1 items-start gap-8 md:grid-cols-[288px_1fr]">
         {/* Calendar */}
         <aside>
-          <Calendar value={query.date} onChange={handleDateChange} />
+          <Calendar
+            key={dates[0]}
+            value={dates[0]}
+            onChange={handleDateChange}
+          />
+          <ShowFilters
+            filters={filters}
+            onChange={setFilters}
+            shows={allShows}
+          />
         </aside>
 
         {/* Shows list */}
@@ -151,79 +203,98 @@ export default function Home() {
             </div>
           </div>
 
-          {showData.isLoading ? (
+          {loading ? (
             mode === "relaxed" ? (
               <Loader />
             ) : (
               <CompactLoader />
             )
-          ) : shows.length ? (
-            mode === "relaxed" ? (
-              <ol className="flex flex-col gap-[15px]">
-                {shows.map((show) => (
-                  <li key={show.id} data-timestamp={show.timestamp}>
-                    <Event
-                      show={show}
-                      lineUp={
-                        findLineUp(show.timestamp) ?? {
-                          reservationUrl: "",
-                          timestamp: 0,
-                          acts: [],
-                        }
-                      }
-                      isLineUpLoading={lineUpData.isLoading}
-                      isOpen={!!openShows[String(show.timestamp)]}
-                      onToggle={() => toggleShow(String(show.timestamp))}
-                    />
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <div>
-                <div className={`grid ${GRID} items-center px-[8px] pb-2 pr-3.5`}>
-                  <span />
-                  <span className="font-mono text-meta uppercase tracking-wide text-faint">
-                    Show
-                  </span>
-                  <span className="hidden font-mono text-meta uppercase tracking-wide text-faint sm:block">
-                    Seats
-                  </span>
-                  <span className="hidden justify-self-center font-mono text-meta uppercase tracking-wide text-faint sm:block">
-                    Status
-                  </span>
-                  <span />
-                  <span />
-                </div>
-                <ol className="flex flex-col gap-[9px]">
-                  {shows.map((show) => (
-                    <li key={show.id} data-timestamp={show.timestamp}>
-                      <CompactRow
-                        show={show}
-                        lineUp={
-                          findLineUp(show.timestamp) ?? {
-                            reservationUrl: "",
-                            timestamp: 0,
-                            acts: [],
-                          }
-                        }
-                        isLineUpLoading={lineUpData.isLoading}
-                        isOpen={!!openShows[String(show.timestamp)]}
-                        onToggle={() => toggleShow(String(show.timestamp))}
-                      />
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            )
           ) : (
-            <div className="rounded-card border-hair border-line bg-surface p-8 text-center shadow-block">
-              <h3 className="font-display text-d-sm text-text">
-                No shows found for this date
-              </h3>
-              <p className="mt-1 font-sans text-caption text-muted">
-                Try picking another date on the calendar.
-              </p>
-            </div>
+            visible.map((group) => (
+              <div key={group.date} className="mb-6">
+                {isWeekend && (
+                  <h3 className="mb-3 font-bold">
+                    {formatEyebrowDate(group.date)}
+                  </h3>
+                )}
+                {group.error ? (
+                  <p role="alert">
+                    Could not load shows.{" "}
+                    <button
+                      className="underline"
+                      onClick={() =>
+                        results[dates.indexOf(group.date)].refetch()
+                      }
+                    >
+                      Try again
+                    </button>
+                  </p>
+                ) : group.shows.length ? (
+                  <>
+                    {mode === "compact" && (
+                      <div
+                        className={`grid ${GRID} items-center px-[8px] pb-2 pr-3.5`}
+                      >
+                        <span />
+                        <span className="font-mono text-meta uppercase tracking-wide text-faint">
+                          Show
+                        </span>
+                        <span className="hidden font-mono text-meta uppercase tracking-wide text-faint sm:block">
+                          Seats
+                        </span>
+                        <span className="hidden justify-self-center font-mono text-meta uppercase tracking-wide text-faint sm:block">
+                          Status
+                        </span>
+                        <span />
+                        <span />
+                      </div>
+                    )}
+                    <ol
+                      className={
+                        mode === "relaxed"
+                          ? "flex flex-col gap-[15px]"
+                          : "flex flex-col gap-[9px]"
+                      }
+                    >
+                      {group.shows.map((show) => (
+                        <li key={show.id} data-timestamp={show.timestamp}>
+                          <Card
+                            show={show}
+                            lineUp={
+                              findLineUp(show.timestamp) ?? {
+                                reservationUrl: "",
+                                timestamp: 0,
+                                acts: [],
+                              }
+                            }
+                            isLineUpLoading={group.loading}
+                            isOpen={!!openShows[String(show.timestamp)]}
+                            onToggle={() => toggleShow(String(show.timestamp))}
+                          />
+                        </li>
+                      ))}
+                    </ol>
+                  </>
+                ) : (
+                  <div className="rounded-card border-hair border-line bg-surface p-6 text-center shadow-block">
+                    {groups.find((g) => g.date === group.date)?.shows.length ? (
+                      <>
+                        <p>No shows match these filters.</p>
+                        <button
+                          type="button"
+                          className="mt-2 font-bold underline"
+                          onClick={() => setFilters(defaults)}
+                        >
+                          Clear filters
+                        </button>
+                      </>
+                    ) : (
+                      <p>No shows listed for this date.</p>
+                    )}
+                  </div>
+                )}
+              </div>
+            ))
           )}
         </section>
       </div>
