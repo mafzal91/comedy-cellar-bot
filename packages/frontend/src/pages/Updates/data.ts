@@ -32,6 +32,11 @@ export const updates: Update[] = [
   },
   {
     date: "December 2026",
+    title: "Availability History",
+    text: "Did seats open up again after a show sold out? Choose a show date and open Availability history to see the seat counts recorded at each scheduled check. Tracking starts with the first check for each show.",
+  },
+  {
+    date: "December 2026",
     title: "Introducing the Cellar Index",
     text: "Who gets booked most often? Which comics share the most lineups? Open Stats to explore the leaderboard, compare two comics, or browse past lineups by date. Sort by bookings, nights, or streaks and the columns stay put. Visit a comic’s profile to see a year of booking activity and their most frequent venues and showtimes. No account needed.",
   },

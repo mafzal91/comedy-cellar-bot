@@ -43,6 +43,13 @@
       "when": 1787521724636,
       "tag": "0005_email_frequency",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798755649732,
+      "tag": "0006_show_availability",
+      "breakpoints": true
     }
   ]
 }

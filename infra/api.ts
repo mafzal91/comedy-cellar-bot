@@ -151,4 +151,9 @@ api.route("POST /webhook/clerk", {
   link: [dbCreds.dbUrl, ...Object.values(clerkCreds)],
 });
 
+api.route("GET /api/availability", {
+  handler: `${functionDir}/availability.list`,
+  link: [dbCreds.dbUrl],
+});
+
 export default api;

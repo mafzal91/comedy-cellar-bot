@@ -30,6 +30,7 @@ const queryClient = new QueryClient();
 const Home = lazy(() => import("./pages/Home"));
 const Reservations = lazy(() => import("./pages/Reservations"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const Availability = lazy(() => import("./pages/Availability"));
 const Stats = lazy(() => import("./pages/Stats"));
 const Comics = lazy(() => import("./pages/Comics"));
 const Comic = lazy(() => import("./pages/Comic"));
@@ -65,6 +66,7 @@ export function App() {
                   component={Reservations}
                 />
                 <Route path="/404" component={NotFound} />
+                <Route path="/availability" component={Availability} />
                 <Route path="/stats" component={Stats} />
                 <Route path="/comics" component={Comics} />
                 <Route path="/comics/:id" component={Comic} />
