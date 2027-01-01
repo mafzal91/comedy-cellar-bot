@@ -11,13 +11,13 @@ export const defaults = {
 export type Filters = typeof defaults;
 
 export function addDays(date: string, delta: number) {
-  const stamp = Date.parse(date + "T00:00:00Z");
+  const stamp = Date.parse(`${date}T00:00:00Z`);
   return new Date(stamp + delta * 86400000).toISOString().slice(0, 10);
 }
 
 export function weekendDates(today: string) {
   // Monday = 0, Sunday = 6. Skip weekend dates that have passed.
-  const weekday = (new Date(today + "T00:00:00Z").getUTCDay() + 6) % 7;
+  const weekday = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7;
   return [4, 5, 6]
     .filter((d) => d >= weekday)
     .map((d) => addDays(today, d - weekday));

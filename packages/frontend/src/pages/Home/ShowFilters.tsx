@@ -21,7 +21,7 @@ function Choice({
       {title}
       <span className="relative mt-1 block">
         <select
-          className={field + " appearance-none pr-8"}
+          className={`${field} appearance-none pr-8`}
           value={value}
           onChange={(e) => change(e.currentTarget.value)}
         >
@@ -86,7 +86,7 @@ export function ShowFilters({
             {k === "after" ? "From" : "Until"} (NY)
             <input
               type="time"
-              className={field + " mt-1 px-1"}
+              className={`${field} mt-1 px-1`}
               value={filters[k]}
               onInput={(e) => set({ [k]: e.currentTarget.value })}
             />

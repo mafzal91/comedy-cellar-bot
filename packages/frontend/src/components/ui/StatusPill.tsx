@@ -11,6 +11,7 @@ export type StatusPillStatus =
   | "available"
   | "selling-fast"
   | "sold-out"
+  | "unknown"
   | "ended";
 
 type StatusPillProps = {
@@ -29,6 +30,7 @@ const STATUS_CONFIG: Record<
   available: { label: "Available", tone: "success", Icon: CheckCircleIcon },
   "selling-fast": { label: "Selling Fast", tone: "warning", Icon: FireIcon },
   "sold-out": { label: "Sold Out", tone: "danger", Icon: XCircleIcon },
+  unknown: { label: "Check seats", tone: "neutral", Icon: ClockIcon },
   ended: { label: "Show Ended", tone: "neutral", Icon: ClockIcon },
 };
 
