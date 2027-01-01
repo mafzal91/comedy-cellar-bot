@@ -2,6 +2,7 @@ import { LineUp, Show } from "../../types";
 import { fetchLineUp, fetchShows } from "../../utils/api";
 
 import { ComparePanel, Alternatives } from "./Compare";
+import { VenueGuide } from "./VenueGuide";
 import { Calendar } from "../../components/Calendar";
 import { Event } from "../../components/Event";
 import { EventLoader } from "../../components/EventLoader";
@@ -315,7 +316,24 @@ export default function Home() {
                                   View comparison
                                 </button>
                               )}
+                            <button
+                              type="button"
+                              className="font-semibold underline decoration-brand underline-offset-4"
+                              aria-expanded={
+                                !!openShows[String(show.timestamp)]
+                              }
+                              onClick={() => toggleShow(String(show.timestamp))}
+                            >
+                              {openShows[String(show.timestamp)]
+                                ? "Hide details"
+                                : "Lineup, calendar & directions"}
+                            </button>
                           </div>
+                          {openShows[String(show.timestamp)] && (
+                            <div className="p-2">
+                              <VenueGuide show={show} />
+                            </div>
+                          )}
                           <Alternatives
                             show={show}
                             shows={allShows}

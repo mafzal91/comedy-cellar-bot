@@ -7,7 +7,7 @@ const westThirdAddress = "130 W 3rd St, New York, NY 10012";
 
 /** Resolve known room names only; room IDs are local database identifiers. */
 export function venueAddress(show: Show): string | undefined {
-  const room = show.roomName.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const room = (show.roomName ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
   if (
     ["macdougal", "macdougalst", "macdougalstreet", "comedycellar"].includes(room)
