@@ -1,3 +1,4 @@
+import { normalizeShow } from "../Home/types";
 import { BackToShows } from "./BackToShows";
 import { ExternalTicketNotice } from "./ExternalTicketNotice";
 import { Field, FieldWrapper, Section } from "./Helpers";
@@ -318,7 +319,7 @@ export default function Reservation() {
                   variant="solid"
                   className="w-full py-[15px]! text-body! font-extrabold!"
                   disabled={
-                    showData.data.show.soldout ||
+                    normalizeShow(showData.data.show).soldout ||
                     reservationMutation.status === "pending"
                   }
                 >

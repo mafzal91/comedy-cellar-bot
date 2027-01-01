@@ -4,6 +4,7 @@ export type ProgressBarStatus =
   | "available"
   | "selling-fast"
   | "sold-out"
+  | "unknown"
   | "ended";
 
 export interface ProgressBarProps {
@@ -16,6 +17,7 @@ const FILL_CLASS: Record<ProgressBarStatus, string> = {
   available: "bg-success",
   "selling-fast": "bg-warning",
   "sold-out": "bg-danger",
+  unknown: "bg-track",
   ended: "bg-stub-ink",
 };
 
