@@ -1,3 +1,4 @@
+import { ShowExports } from "../pages/Home/ShowExports";
 import clsx from "clsx";
 import {
   ChevronDownIcon,
@@ -223,6 +224,7 @@ export function Event(props: EventItemProps) {
               </div>
             </div>
           )}
+          <ShowExports show={props.show} lineUp={props.lineUp} />
         </div>
       )}
     </article>
