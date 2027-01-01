@@ -3,18 +3,50 @@ import { formatInTimeZone } from "date-fns-tz";
 
 export const clubZone = "America/New_York";
 
-// Twelve five-minute slots per hour. Prioritize the nearest dates without
-// letting a missing or failing date block the other scheduled samples.
-export function samplingDate(now: Date, upcoming: string[]) {
+// Five-minute slots within each hour. Each date belongs to one tier by
+// New York calendar day, even when there are gaps in the published schedule.
+const tiers = [
+  { through: 0, slots: [0, 3, 6, 9] },
+  { through: 1, slots: [1, 7] },
+  { through: 4, slots: [4, 5, 10] },
+  { through: 10, slots: [2, 8] },
+  { through: Infinity, slots: [11] },
+];
+
+export function samplingDate(
+  now: Date,
+  upcoming: string[],
+): string | undefined {
   const today = formatInTimeZone(now, clubZone, "yyyy-MM-dd");
-  const future = upcoming.filter((d) => d > today);
+  const dates = upcoming.filter((date) => date >= today);
+  if (!dates.length) return;
+
+  // ISO date-only strings parse at UTC midnight, so DST cannot shift a tier.
+  const midnight = Date.parse(today);
+  const groups: string[][] = tiers.map(() => []);
+  for (const date of dates) {
+    const days = (Date.parse(date) - midnight) / 86_400_000;
+    const index = tiers.findIndex(({ through }) => days <= through);
+    groups[index].push(date);
+  }
+
   const slot = Math.floor(now.getUTCMinutes() / 5);
-  if (slot % 3 === 0) return today;
-  if (slot === 1 || slot === 7) return future[0];
-  const rest = future.slice(1);
-  if (!rest.length) return;
-  const offset = [2, 4, 5, 8, 10, 11].indexOf(slot);
-  return rest[(Math.floor(now.getTime() / 3600000) * 6 + offset) % rest.length];
+  const hour = Math.floor(now.getTime() / 3_600_000);
+  function rotate(pool: string[], slots: number[]) {
+    return pool[(hour * slots.length + slots.indexOf(slot)) % pool.length];
+  }
+
+  const index = tiers.findIndex(({ slots }) => slots.includes(slot));
+  if (groups[index].length) return rotate(groups[index], tiers[index].slots);
+
+  // Share unused slots among all remaining dates without extra requests.
+  const spare = tiers.flatMap((tier, i) =>
+    groups[i].length ? [] : tier.slots,
+  );
+  return rotate(
+    dates,
+    spare.sort((a, b) => a - b),
+  );
 }
 
 type Source = Pick<
