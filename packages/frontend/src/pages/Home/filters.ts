@@ -23,7 +23,7 @@ export function weekendDates(today: string) {
     .map((d) => addDays(today, d - weekday));
 }
 
-const clock = new Intl.DateTimeFormat("en-GB", {
+const clock = new Intl.DateTimeFormat("en-US", {
   hour: "2-digit",
   minute: "2-digit",
   hourCycle: "h23",
