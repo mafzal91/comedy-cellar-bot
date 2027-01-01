@@ -1,3 +1,4 @@
+import { ShowExports } from "../Home/ShowExports";
 import { LineUp, Show } from "../../types";
 import { deriveShowDetails } from "../../utils/deriveShowDetails";
 import { useState } from "preact/hooks";
@@ -48,6 +49,7 @@ export const ShowDetails = (props: { show: Show; lineUp: LineUp }) => {
         ))}
       </dl>
 
+      <ShowExports show={props.show} lineUp={props.lineUp} />
       {props.lineUp && <LineUpDetails lineUp={props.lineUp} />}
     </div>
   );
