@@ -3,6 +3,9 @@ import { formatInTimeZone } from "date-fns-tz";
 
 export const clubZone = "America/New_York";
 
+export const pollingSlot = (now: Date) =>
+  Math.floor(now.getTime() / (30 * 60_000));
+
 // The hourly sync covers today. Rotate through distinct future dates in
 // chronological order, regardless of seat counts or previous fetch failures.
 export function samplingDate(
@@ -12,8 +15,7 @@ export function samplingDate(
   const today = formatInTimeZone(now, clubZone, "yyyy-MM-dd");
   const future = upcoming.filter((date) => date > today);
   if (!future.length) return;
-  const tick = Math.floor(now.getTime() / (15 * 60_000));
-  return future[tick % future.length];
+  return future[pollingSlot(now) % future.length];
 }
 
 type Source = Pick<

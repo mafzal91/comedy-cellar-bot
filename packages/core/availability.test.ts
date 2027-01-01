@@ -80,9 +80,9 @@ describe("baseline availability polling", () => {
     new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10),
   );
 
-  it("covers every future date once in nine hours with 36 dates", () => {
-    const picks = Array.from({ length: 96 }, (_, tick) =>
-      samplingDate(new Date(Date.UTC(2027, 0, 1, 5, tick * 15)), dates),
+  it("covers every future date once in 18 hours with 36 dates", () => {
+    const picks = Array.from({ length: 48 }, (_, tick) =>
+      samplingDate(new Date(Date.UTC(2027, 0, 1, 5, 10 + tick * 30)), dates),
     );
     expect(picks.slice(0, 36).sort()).toEqual(dates.slice(1));
     expect(picks.slice(36)).toEqual(picks.slice(0, -36));
@@ -101,7 +101,7 @@ describe("baseline availability polling", () => {
 
   it("rotates sparse listings across daylight saving changes", () => {
     const sparse = ["2027-03-16", "2027-04-01", "2027-05-22"];
-    const picks = [0, 15, 30].map((minutes) =>
+    const picks = [0, 30, 60].map((minutes) =>
       samplingDate(new Date(Date.UTC(2027, 2, 14, 6, 45 + minutes)), sparse),
     );
     expect(picks.sort()).toEqual(sparse);

@@ -50,6 +50,13 @@
       "when": 1798755649732,
       "tag": "0006_show_availability",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798841674660,
+      "tag": "0007_availability_polling",
+      "breakpoints": true
     }
   ]
 }
