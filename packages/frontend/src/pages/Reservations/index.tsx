@@ -1,3 +1,5 @@
+import { ShareGraphic } from "../Home/ShowExports";
+import { venueAddress } from "../Home/VenueGuide";
 import { normalizeShow } from "../Home/types";
 import { BackToShows } from "./BackToShows";
 import { ExternalTicketNotice } from "./ExternalTicketNotice";
@@ -304,10 +306,18 @@ export default function Reservation() {
             <FormStatus formErrors={errors} mutation={reservationMutation} />
 
             <div className="mt-6">
-              {reservationMutation.isSuccess ? (
+              {reservationMutation.isSuccess &&
+              reservationMutation.variables.showId === showData.data.show.id &&
+              reservationMutation.variables.timestamp === timestamp ? (
                 <div className="flex flex-col gap-4">
                   <FormSuccess
                     message={reservationMutation.data.content.message}
+                  />
+                  <ShareGraphic
+                    show={showData.data.show}
+                    lineUp={showData.data.lineUp}
+                    address={venueAddress(normalizeShow(showData.data.show))}
+                    partySize={reservationMutation.variables.guest.size}
                   />
                   <Link href="/" className="font-bold text-gold!">
                     Return home
