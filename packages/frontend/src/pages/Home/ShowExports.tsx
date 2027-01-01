@@ -4,11 +4,11 @@ import {
   durationNote,
   type ExportProps,
 } from "./calendarExport";
-import { lineupGraphic } from "./lineupGraphic";
+import { lineupGraphic, type GraphicProps } from "./lineupGraphic";
 
 const action =
   "cursor-pointer rounded-full border border-line px-3 py-1.5 font-semibold text-sm text-text hover:bg-brand hover:text-ink";
-function Graphic({ show, address, lineUp }: ExportProps) {
+function Graphic({ show, address, lineUp, partySize }: GraphicProps) {
   const [image, setImage] = useState<{ url: string; file: File }>();
   const [error, setError] = useState("");
   useEffect(() => {
@@ -17,7 +17,7 @@ function Graphic({ show, address, lineUp }: ExportProps) {
     setImage(undefined);
     setError("");
     document.fonts.ready
-      .then(() => lineupGraphic({ show, address, lineUp }))
+      .then(() => lineupGraphic({ show, address, lineUp, partySize }))
       .then((file) => {
         if (disposed) return;
         url = URL.createObjectURL(file);
@@ -31,7 +31,7 @@ function Graphic({ show, address, lineUp }: ExportProps) {
       disposed = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [show, address, lineUp]);
+  }, [show, address, lineUp, partySize]);
   async function share() {
     if (!image) return;
     try {
@@ -48,7 +48,11 @@ function Graphic({ show, address, lineUp }: ExportProps) {
         <>
           <img
             src={image.url}
-            alt="Preview of the show date, venue and scheduled lineup"
+            alt={
+              partySize
+                ? `Reservation for ${partySize} at ${show.showName}, with the scheduled lineup`
+                : "Preview of the show date, venue and scheduled lineup"
+            }
             width={216}
             height={270}
             className="max-w-full rounded-lg"
@@ -69,8 +73,38 @@ function Graphic({ show, address, lineUp }: ExportProps) {
     </div>
   );
 }
-export function ShowExports(props: ExportProps) {
+export function ShareGraphic(props: GraphicProps) {
   const [open, setOpen] = useState(false);
+  return (
+    <div className="w-full">
+      <button
+        type="button"
+        aria-expanded={open}
+        className={
+          props.partySize
+            ? "rounded-pill bg-solid px-4 py-2 font-bold text-solid-fg"
+            : action
+        }
+        onClick={() => setOpen(!open)}
+      >
+        {open
+          ? "Hide graphic"
+          : props.partySize
+            ? "Share reservation"
+            : "Share lineup"}
+      </button>
+      {open && props.partySize && (
+        <p className="mt-2 text-sm">
+          Your card includes the party size and show details. Contact
+          information and booking codes stay off the card.
+        </p>
+      )}
+      {open && <Graphic {...props} />}
+    </div>
+  );
+}
+
+export function ShowExports(props: ExportProps) {
   const links = calendarExport(props);
   return (
     <div className="my-3 flex flex-wrap items-center gap-2 text-sm">
@@ -99,17 +133,7 @@ export function ShowExports(props: ExportProps) {
         Outlook
       </a>
       <span className="text-xs text-muted">{durationNote}</span>
-      <div className="w-full">
-        <button
-          type="button"
-          aria-expanded={open}
-          className={action}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? "Hide graphic" : "Share lineup"}
-        </button>
-        {open && <Graphic {...props} />}
-      </div>
+      <ShareGraphic {...props} />
     </div>
   );
 }

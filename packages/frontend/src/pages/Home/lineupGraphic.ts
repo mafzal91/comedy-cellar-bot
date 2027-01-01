@@ -1,6 +1,13 @@
 import { names, room, type ExportProps } from "./calendarExport";
 
-export function lineupGraphic({ show, lineUp, address }: ExportProps) {
+export type GraphicProps = ExportProps & { partySize?: number };
+
+export function lineupGraphic({
+  show,
+  lineUp,
+  address,
+  partySize,
+}: GraphicProps) {
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
   canvas.height = 1350;
@@ -44,6 +51,13 @@ export function lineupGraphic({ show, lineUp, address }: ExportProps) {
   }
   label("N E W   Y O R K   C I T Y", 114, "bold 30px monospace");
   label("COMEDY CELLAR", 222, '154px "Bebas Neue", Impact, sans-serif', 832);
+  if (partySize) {
+    label(
+      `We’ve got a reservation for ${partySize}`,
+      403,
+      "bold 58px Archivo, sans-serif",
+    );
+  }
   label(
     format({
       weekday: "long",
@@ -51,25 +65,26 @@ export function lineupGraphic({ show, lineUp, address }: ExportProps) {
       day: "numeric",
       year: "numeric",
     }).toUpperCase(),
-    392,
+    partySize ? 487 : 392,
     "bold 40px monospace",
   );
   label(
     format({ hour: "numeric", minute: "2-digit", timeZoneName: "short" }),
-    485,
+    partySize ? 575 : 485,
     "bold 94px Archivo, sans-serif",
   );
   ctx.beginPath();
-  ctx.moveTo(115, 563);
-  ctx.lineTo(965, 563);
+  const divider = partySize ? 650 : 563;
+  ctx.moveTo(115, divider);
+  ctx.lineTo(965, divider);
   ctx.stroke();
   const comics = names(lineUp);
   const rows = comics.length ? comics : ["Lineup to be announced"];
-  const step = Math.min(97, 500 / rows.length);
+  const step = Math.min(97, (1063 - divider) / rows.length);
   rows.forEach((name, index) =>
     label(
       name,
-      823 + (index - (rows.length - 1) / 2) * step,
+      (divider + 1083) / 2 + (index - (rows.length - 1) / 2) * step,
       `bold ${Math.floor(step * 0.8)}px Archivo, sans-serif`,
     ),
   );
@@ -95,9 +110,13 @@ export function lineupGraphic({ show, lineUp, address }: ExportProps) {
       (blob) =>
         blob
           ? resolve(
-              new File([blob], `cellar-${show.id}.png`, {
-                type: "image/png",
-              }),
+              new File(
+                [blob],
+                `cellar-${partySize ? "reservation-" : ""}${show.id}.png`,
+                {
+                  type: "image/png",
+                },
+              ),
             )
           : reject(new Error("PNG unavailable")),
       "image/png",
