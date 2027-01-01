@@ -189,7 +189,10 @@ export default function Home() {
             onChange={setFilters}
             shows={allShows}
           />
-          <a className="mt-3 inline-block font-bold underline decoration-brand underline-offset-4" href={`/availability?date=${encodeURIComponent(query.date || getToday())}`}>
+          <a
+            className="mt-3 inline-block font-bold underline decoration-brand underline-offset-4"
+            href={`/availability?date=${encodeURIComponent(query.date || getToday())}`}
+          >
             Availability history →
           </a>
         </aside>
