@@ -12,7 +12,12 @@ import {
   type Row,
   type Show,
 } from "./metrics";
-import "./stats.css";
+import {
+  statsUI,
+  StatTiles,
+  StatsTable,
+  StatsSelect,
+} from "../../components/ui/Stats";
 
 const today = () =>
   day(
@@ -46,15 +51,17 @@ function useArchive() {
 const note =
   "Recorded lineup bookings in New York time. Schedules can change and archive dates may be missing. Stage appearances aren’t verified.";
 const link = (id: string, name: string) => (
-  <a href={`/comics/${id}`} key={id}>
+  <a className={statsUI.link} href={`/comics/${id}`} key={id}>
     {name}
   </a>
 );
 function Loading({ query }: { query: ReturnType<typeof useArchive> }) {
   return (
-    <p role="status">
+    <p className={statsUI.copy} role="status">
       {query.isError ? (
-        <button onClick={() => query.refetch()}>Retry loading stats</button>
+        <button className={statsUI.button} onClick={() => query.refetch()}>
+          Retry loading stats
+        </button>
       ) : query.data ? (
         "No recorded bookings yet."
       ) : (
@@ -71,9 +78,13 @@ function Panel({
   children: ComponentChildren;
 }) {
   return (
-    <article>
-      <h3>{title}</h3>
-      <div className="panel-list">{children}</div>
+    <article
+      className={`${statsUI.card} grid max-h-[390px] grid-rows-[auto_minmax(0,1fr)]`}
+    >
+      <h3 className={statsUI.heading}>{title}</h3>
+      <div className="overflow-auto [&>:first-child]:mt-0 [&>:last-child]:mb-0">
+        {children}
+      </div>
     </article>
   );
 }
@@ -90,20 +101,20 @@ function Bars({
   return (
     <Panel title={title}>
       {data.map(([label, n]) => (
-        <div className="bar" key={label}>
+        <div
+          className="my-3.5 flex flex-wrap justify-between gap-1 text-sm"
+          key={label}
+        >
           <span>{label}</span>
           <span>
             {n} · {Math.round((n * 100) / total)}%
           </span>
-          <div
-            style={{
-              width: "100%",
-              background:
-                "linear-gradient(to right,#f3c44c " +
-                (n / max) * 100 +
-                "%,var(--track) 0)",
-            }}
-          />
+          <div className="h-[7px] w-full shrink-0 overflow-hidden rounded-pill bg-track shadow-[0_1px_var(--shadow)]">
+            <div
+              className="h-full bg-brand"
+              style={{ width: `${(n / max) * 100}%` }}
+            />
+          </div>
         </div>
       ))}
     </Panel>
@@ -154,9 +165,11 @@ export function ComicStats({ id }: { id: string }) {
   const r = stats.rows.find((x) => x.id === id);
   if (!r)
     return (
-      <section className="stats mt-8">
+      <section className="min-w-0 mt-8">
         {query.data ? (
-          <p>No past bookings recorded for this comic.</p>
+          <p className={statsUI.copy}>
+            No past bookings recorded for this comic.
+          </p>
         ) : (
           <Loading query={query} />
         )}
@@ -189,44 +202,41 @@ export function ComicStats({ id }: { id: string }) {
               ? "Single night"
               : "No recent listings";
   return (
-    <section className="stats mt-10">
-      <h2>Booking history</h2>
-      <p>
+    <section className="min-w-0 mt-10">
+      <h2 className="mb-2.5 font-display text-5xl leading-[1.1]">
+        Booking history
+      </h2>
+      <p className={statsUI.copy}>
         {iso(start)} – {iso(end)} · {note}
       </p>
-      <div className="tiles">
-        {[
+      <StatTiles
+        items={[
           ["Bookings", r.total],
           ["Nights", r.nights],
           ["Rank", "#" + r.rank],
           ["Best streak", r.streak + " nights"],
           ["Per night", (r.total / r.nights).toFixed(1)],
           ["Per week", r.weekly.toFixed(2)],
-        ].map(([label, n]) => (
-          <div key={label}>
-            <strong>{n}</strong>
-            {label}
-          </div>
-        ))}
-      </div>
-      <p>
+        ]}
+      />
+      <p className={statsUI.copy}>
         First listed {iso(r.first)} · Most recent {r.sets[r.total - 1].date} ·
         Most common booking day{" "}
         {counts(r.sets.map((s) => days[weekday(day(s.date))]))[0][0]} · Top time{" "}
         {times[0][0]} · Top room {venues[0][0]}
       </p>
-      <article>
-        <h3>Past 365 days · {frequency}</h3>
-        <p>
+      <article className={statsUI.card}>
+        <h3 className={statsUI.heading}>Past 365 days · {frequency}</h3>
+        <p className={statsUI.copy}>
           {recentNights} nights since {iso(Math.max(since, start))} ·{" "}
           {pace.toFixed(2)} nights per week
         </p>
-        <small>
+        <small className={statsUI.copy}>
           Regular means at least twice a week, frequent at least weekly,
           occasional at least once per 30 days, and rare less than monthly.
         </small>
-        <div className="scroll">
-          <div className="heat">
+        <div className="max-h-[70vh] overflow-auto">
+          <div className="grid min-w-[610px] grid-flow-col grid-rows-7 auto-cols-fr gap-[3px]">
             {Array.from({ length: 365 }, (_, i) => {
               const date = iso(since + i),
                 n = dates.get(date) ?? 0;
@@ -236,6 +246,7 @@ export function ComicStats({ id }: { id: string }) {
                   style={
                     i === 0 ? { gridRowStart: weekday(since) + 1 } : undefined
                   }
+                  className="aspect-square rounded-[3px] bg-track data-[count=1]:bg-brand/40 data-[count=2]:bg-brand/65 data-[count=3]:bg-brand"
                   data-count={Math.min(3, n)}
                   title={date + " · " + n + " bookings"}
                 />
@@ -243,12 +254,12 @@ export function ComicStats({ id }: { id: string }) {
             })}
           </div>
         </div>
-        <small>
+        <small className={statsUI.copy}>
           Monday at top · Empty days have no recorded bookings · Gold intensity
           increases from 1 to 3+ bookings
         </small>
       </article>
-      <div className="panels">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,290px),1fr))] gap-4">
         <Bars title="Monthly history" data={months} total={r.total} />
         <Bars
           title="Day of week"
@@ -260,7 +271,10 @@ export function ComicStats({ id }: { id: string }) {
         <Panel title="Shared lineups">
           {others.length
             ? others.map(([k, n]) => (
-                <div className="bar" key={k}>
+                <div
+                  className="my-3.5 flex flex-wrap justify-between gap-1 text-sm"
+                  key={k}
+                >
                   {link(k, stats.names.get(k)!)}
                   <span>
                     {n} · {Math.round((n / r.total) * 100)}%
@@ -270,10 +284,17 @@ export function ComicStats({ id }: { id: string }) {
             : "No shared lineups recorded."}
         </Panel>
       </div>
-      <div className="controls">
-        <a href="/stats">Full leaderboard</a>
-        <a href={`/stats?compare=${id}`}>Compare comic</a>
-        <button onClick={() => ticket(r, iso(start), iso(end))}>
+      <div className={statsUI.controls}>
+        <a className={statsUI.link} href="/stats">
+          Full leaderboard
+        </a>
+        <a className={statsUI.link} href={`/stats?compare=${id}`}>
+          Compare comic
+        </a>
+        <button
+          className={statsUI.button}
+          onClick={() => ticket(r, iso(start), iso(end))}
+        >
           Download stats card
         </button>
       </div>
@@ -310,17 +331,21 @@ function Compare({ rows, initial }: { rows: Row[]; initial: string }) {
   const [a, setA] = useState(initial),
     [b, setB] = useState("");
   if (rows.length < 2)
-    return <p>Choose a wider period or another venue to compare two comics.</p>;
+    return (
+      <p className={statsUI.copy}>
+        Choose a wider period or another venue to compare two comics.
+      </p>
+    );
   const left = rows.find((r) => r.id === a) ?? rows[0],
     right =
       rows.find((r) => r.id === b && r !== left) ??
       rows.find((r) => r !== left)!;
   const options = [...rows].sort((a, b) => a.name.localeCompare(b.name));
   return (
-    <article>
-      <div className="controls">
+    <article className={statsUI.card}>
+      <div className={statsUI.controls}>
         {[left, right].map((r, i) => (
-          <select
+          <StatsSelect
             key={i}
             aria-label={"Comic " + (i + 1)}
             value={r.id}
@@ -331,32 +356,30 @@ function Compare({ rows, initial }: { rows: Row[]; initial: string }) {
                 {o.name}
               </option>
             ))}
-          </select>
+          </StatsSelect>
         ))}
       </div>
-      <h3>
+      <h3 className={statsUI.heading}>
         {left.sets.filter((s) => right.id in s.lineup).length} shared bookings
       </h3>
-      <div className="scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Metric</th>
-              <th>{link(left.id, left.name)}</th>
-              <th>{link(right.id, right.name)}</th>
+      <StatsTable>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>{link(left.id, left.name)}</th>
+            <th>{link(right.id, right.name)}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {keys.map((k) => (
+            <tr key={k}>
+              <td>{metrics[k]}</td>
+              <td>{value(left, k)}</td>
+              <td>{value(right, k)}</td>
             </tr>
-          </thead>
-          <tbody>
-            {keys.map((k) => (
-              <tr key={k}>
-                <td>{metrics[k]}</td>
-                <td>{value(left, k)}</td>
-                <td>{value(right, k)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </StatsTable>
     </article>
   );
 }
@@ -369,9 +392,10 @@ function Archive({ shows }: { shows: Show[] }) {
       : s.date === date,
   );
   return (
-    <article>
-      <div className="controls">
+    <article className={statsUI.card}>
+      <div className={statsUI.controls}>
         <input
+          className={statsUI.input}
           aria-label="Archive date"
           type="date"
           min={shows[0].date}
@@ -383,6 +407,7 @@ function Archive({ shows }: { shows: Show[] }) {
           }}
         />
         <button
+          className={statsUI.button}
           aria-pressed={anniversary}
           onClick={() => setAnniversary(!anniversary)}
         >
@@ -390,14 +415,16 @@ function Archive({ shows }: { shows: Show[] }) {
         </button>
       </div>
       {!selected.length && (
-        <p>No lineups recorded for this date in this venue selection.</p>
+        <p className={statsUI.copy}>
+          No lineups recorded for this date in this venue selection.
+        </p>
       )}
       {selected.map((s, i) => (
         <div key={i} className="py-3 border-t border-line">
-          <h3>
+          <h3 className={statsUI.heading}>
             {s.date} · {s.time} · {s.venue}
           </h3>
-          <div className="controls">
+          <div className={statsUI.controls}>
             {Object.entries(s.lineup).map(([id, name]) => link(id, name))}
           </div>
         </div>
@@ -415,9 +442,9 @@ function Network({ stats }: { stats: Stats }) {
     ),
   ).slice(0, 10);
   return (
-    <article>
-      <h3>Shared lineups</h3>
-      <select
+    <article className={statsUI.card}>
+      <h3 className={statsUI.heading}>Shared lineups</h3>
+      <StatsSelect
         aria-label="Network center"
         value={center.id}
         onChange={(e) => setId(e.currentTarget.value)}
@@ -427,8 +454,8 @@ function Network({ stats }: { stats: Stats }) {
             {r.name}
           </option>
         ))}
-      </select>
-      <p>
+      </StatsSelect>
+      <p className={statsUI.copy}>
         Pick a comic to explore their ten most frequent pairings. Larger circles
         mean more bookings. Thicker lines mean more shared shows.
       </p>
@@ -451,7 +478,7 @@ function Network({ stats }: { stats: Stats }) {
                 onKeyDown={(e) => {
                   if (e.key === "Enter") setId(k);
                 }}
-                style={{ cursor: "pointer" }}
+                className="cursor-pointer"
               >
                 <line
                   x1={320}
@@ -466,7 +493,7 @@ function Network({ stats }: { stats: Stats }) {
                   cx={x}
                   cy={y}
                   r={15 + 13 * Math.sqrt(r.total / stats.rows[0].total)}
-                  fill="var(--color-brand)"
+                  className="fill-brand"
                   stroke="currentColor"
                 />
                 <text x={x} y={y + 5} textAnchor="middle">
@@ -484,7 +511,7 @@ function Network({ stats }: { stats: Stats }) {
               </g>
             );
           })}
-          <circle cx={320} cy={220} r={38} fill="var(--color-brand)" />
+          <circle cx={320} cy={220} r={38} className="fill-brand" />
           <text x={320} y={226} textAnchor="middle">
             {center.total}
           </text>
@@ -530,34 +557,32 @@ function Breakdown({
     buckets.set(key, bucket);
   }
   return (
-    <article>
-      <h3>{title}</h3>
-      <div className="scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Group</th>
-              <th>Shows</th>
-              <th>Comics</th>
-              <th>Per show</th>
-              <th>Distinct lineups</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[...buckets]
-              .sort(([, a], [, b]) => b.comics.size - a.comics.size)
-              .map(([k, v]) => (
-                <tr key={k}>
-                  <td>{k}</td>
-                  <td>{v.shows}</td>
-                  <td>{v.comics.size}</td>
-                  <td>{(v.bookings / v.shows).toFixed(1)}</td>
-                  <td>{v.lineups.size}</td>
-                </tr>
-              ))}
-          </tbody>
-        </table>
-      </div>
+    <article className={statsUI.card}>
+      <h3 className={statsUI.heading}>{title}</h3>
+      <StatsTable>
+        <thead>
+          <tr>
+            <th>Group</th>
+            <th>Shows</th>
+            <th>Comics</th>
+            <th>Per show</th>
+            <th>Distinct lineups</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[...buckets]
+            .sort(([, a], [, b]) => b.comics.size - a.comics.size)
+            .map(([k, v]) => (
+              <tr key={k}>
+                <td>{k}</td>
+                <td>{v.shows}</td>
+                <td>{v.comics.size}</td>
+                <td>{(v.bookings / v.shows).toFixed(1)}</td>
+                <td>{v.lineups.size}</td>
+              </tr>
+            ))}
+        </tbody>
+      </StatsTable>
     </article>
   );
 }
@@ -565,7 +590,7 @@ function Records({ stats }: { stats: Stats }) {
   const busy = counts(stats.shows.map((s) => s.date))[0];
   return (
     <>
-      <div className="panels">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,290px),1fr))] gap-4">
         {(
           [
             "total",
@@ -581,7 +606,7 @@ function Records({ stats }: { stats: Stats }) {
           return (
             max > 0 && (
               <Panel key={k} title={`${metrics[k]} · ${max}`}>
-                <div className="controls">
+                <div className={statsUI.controls}>
                   {stats.rows
                     .filter((r) => r[k] === max)
                     .map((r) => link(r.id, r.name))}
@@ -598,7 +623,7 @@ function Records({ stats }: { stats: Stats }) {
             ? stats.pairs.slice(0, 20).map(([key, n]) => {
                 const [a, b] = key.split("|");
                 return (
-                  <p key={key}>
+                  <p className={statsUI.copy} key={key}>
                     {link(a, stats.names.get(a)!)} +{" "}
                     {link(b, stats.names.get(b)!)} · {n}
                   </p>
@@ -654,16 +679,17 @@ function Board({
       r.name.toLowerCase().includes(search.toLowerCase().trim()),
     );
   return (
-    <article>
-      <div className="controls">
+    <article className={statsUI.card}>
+      <div className={statsUI.controls}>
         <input
+          className={statsUI.input}
           type="search"
           placeholder="Find a comic"
           aria-label="Find a comic"
           value={search}
           onInput={(e) => setSearch(e.currentTarget.value)}
         />
-        <select
+        <StatsSelect
           aria-label="Ranking"
           value={metric}
           onChange={(e) => {
@@ -676,8 +702,8 @@ function Board({
               {metrics[k]}
             </option>
           ))}
-        </select>
-        <select
+        </StatsSelect>
+        <StatsSelect
           aria-label="Cohort"
           value={group}
           onChange={(e) => setGroup(e.currentTarget.value)}
@@ -689,8 +715,9 @@ function Board({
           ].map((g) => (
             <option key={g}>{g}</option>
           ))}
-        </select>
+        </StatsSelect>
         <button
+          className={statsUI.button}
           onClick={() => {
             setGroup("5+ historical bookings");
             setMetric("total");
@@ -700,7 +727,7 @@ function Board({
           Hardest to catch
         </button>
       </div>
-      <p>
+      <p className={statsUI.copy}>
         Growth compares the preceding {end - start + 1} days, with at least five
         prior bookings and archive coverage back to the start of that period.
         Late shows start from 10 PM to before 4 AM. Hardest to catch ranks the
@@ -708,53 +735,57 @@ function Board({
         the selected end date. Nights use calendar dates.
       </p>
       {!list.length ? (
-        <p>No matching comics. Try another ranking or period.</p>
+        <p className={statsUI.copy}>
+          No matching comics. Try another ranking or period.
+        </p>
       ) : (
-        <div className="scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Comic</th>
-                {keys.map((k) => (
-                  <th
-                    key={k}
-                    aria-sort={
-                      metric === k
-                        ? asc
-                          ? "ascending"
-                          : "descending"
-                        : undefined
-                    }
+        <StatsTable>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Comic</th>
+              {keys.map((k) => (
+                <th
+                  key={k}
+                  aria-sort={
+                    metric === k
+                      ? asc
+                        ? "ascending"
+                        : "descending"
+                      : undefined
+                  }
+                >
+                  <button
+                    className="cursor-pointer rounded-field text-sm font-semibold hover:bg-brand hover:text-brand-fg"
+                    onClick={() => {
+                      setAsc(metric === k ? !asc : false);
+                      setMetric(k);
+                    }}
                   >
-                    <button
-                      onClick={() => {
-                        setAsc(metric === k ? !asc : false);
-                        setMetric(k);
-                      }}
+                    {metrics[k]}
+                    <span
+                      className="inline-block w-[1.1em] align-baseline"
+                      aria-hidden="true"
                     >
-                      {metrics[k]}
-                      <span className="sort-arrow" aria-hidden="true">
-                        {metric === k ? (asc ? "↑" : "↓") : ""}
-                      </span>
-                    </button>
-                  </th>
+                      {metric === k ? (asc ? "↑" : "↓") : ""}
+                    </span>
+                  </button>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {list.map(({ r, rank }) => (
+              <tr key={r.id}>
+                <td>{rank}</td>
+                <td>{link(r.id, r.name)}</td>
+                {keys.map((k) => (
+                  <td key={k}>{value(r, k)}</td>
                 ))}
               </tr>
-            </thead>
-            <tbody>
-              {list.map(({ r, rank }) => (
-                <tr key={r.id}>
-                  <td>{rank}</td>
-                  <td>{link(r.id, r.name)}</td>
-                  {keys.map((k) => (
-                    <td key={k}>{value(r, k)}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </StatsTable>
       )}
     </article>
   );
@@ -793,7 +824,7 @@ export default function Index() {
     .filter((r) => (r.growth ?? 0) > 0)
     .sort((a, b) => b.growth! - a.growth!)[0];
   return (
-    <div className="stats mx-auto max-w-6xl">
+    <div className="min-w-0 mx-auto max-w-6xl">
       <PageHeader
         eyebrow="Comedy Cellar · New York"
         title="The Cellar Index"
@@ -803,10 +834,11 @@ export default function Index() {
         <Loading query={query} />
       ) : (
         <>
-          <div className="controls">
+          <div className={statsUI.controls}>
             {["Leaderboard", "Records", "Compare", "Network", "Archive"].map(
               (t) => (
                 <button
+                  className={statsUI.button}
                   aria-pressed={tab === t}
                   key={t}
                   onClick={() => setTab(t)}
@@ -816,10 +848,10 @@ export default function Index() {
               ),
             )}
           </div>
-          <div className="controls">
+          <div className={statsUI.controls}>
             {tab !== "Archive" && (
               <>
-                <select
+                <StatsSelect
                   value={range}
                   aria-label="Period"
                   onChange={(e) => setRange(e.currentTarget.value)}
@@ -834,9 +866,10 @@ export default function Index() {
                   ].map((t) => (
                     <option key={t}>{t}</option>
                   ))}
-                </select>
+                </StatsSelect>
                 {range === "Monthly report" && (
                   <input
+                    className={statsUI.input}
                     type="month"
                     aria-label="Report month"
                     value={month}
@@ -853,7 +886,7 @@ export default function Index() {
                 )}
               </>
             )}
-            <select
+            <StatsSelect
               aria-label="Venue"
               value={venue}
               onChange={(e) => setVenue(e.currentTarget.value)}
@@ -862,37 +895,34 @@ export default function Index() {
               {[...new Set(data.map((s) => s.venue))].sort().map((v) => (
                 <option key={v}>{v}</option>
               ))}
-            </select>
+            </StatsSelect>
             {tab !== "Archive" && range !== "All time" && (
-              <small>
+              <small className={statsUI.copy}>
                 Viewing {iso(start)} – {iso(end)}
               </small>
             )}
           </div>
           {!rows.length ? (
-            <p>No lineups recorded for this selection.</p>
+            <p className={statsUI.copy}>
+              No lineups recorded for this selection.
+            </p>
           ) : tab === "Archive" ? (
             <Archive key={venue} shows={shows} />
           ) : (
             <>
-              <div className="tiles">
-                {[
+              <StatTiles
+                items={[
                   ["Shows", shows.length],
                   ["Comics", rows.length],
                   ["Bookings", rows.reduce((s, r) => s + r.total, 0)],
                   ["First listed", rows.filter((r) => r.first >= start).length],
-                ].map(([label, n]) => (
-                  <div key={label}>
-                    <strong>{n}</strong>
-                    {label}
-                  </div>
-                ))}
-              </div>
+                ]}
+              />
               {range === "Monthly report" && (
-                <article>
-                  <h3>{month} · Cellar report</h3>
+                <article className={statsUI.card}>
+                  <h3 className={statsUI.heading}>{month} · Cellar report</h3>
                   <button
-                    className="mr-3"
+                    className={`${statsUI.button} mr-3`}
                     onClick={() =>
                       downloadCard(
                         month + " · " + (venue || "All venues"),
@@ -920,7 +950,7 @@ export default function Index() {
                     </>
                   )}{" "}
                   {stats.pairs.length > 0 && (
-                    <p>
+                    <p className={statsUI.copy}>
                       Top pairing ·{" "}
                       {stats.pairs[0][0]
                         .split("|")
