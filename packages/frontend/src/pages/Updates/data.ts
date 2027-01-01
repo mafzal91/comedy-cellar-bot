@@ -6,6 +6,31 @@ export interface Update {
 
 export const updates: Update[] = [
   {
+    date: "January 2027",
+    title: "Find a Show That Fits Your Plans",
+    text: "Jump to Tonight, Tomorrow, or This Weekend, then filter by venue, showtime, party size, or availability. You can also hide sold-out shows. Choose a party size to see only shows with enough reported seats for your group.",
+  },
+  {
+    date: "January 2027",
+    title: "Compare Shows Side by Side",
+    text: "Check Compare on up to three shows to see their times, venues, cover charges, seat availability, and lineups side by side. Comics on more than one of your selected lineups are underlined.",
+  },
+  {
+    date: "January 2027",
+    title: "Find Alternatives to Sold-Out Shows",
+    text: "Missed out on a show? Open “Other shows to try” below a sold-out listing to see nearby showtimes and spot comics who are also on your original lineup.",
+  },
+  {
+    date: "January 2027",
+    title: "Add a Show to Your Calendar",
+    text: "Expand a show or open its reservation page to add it to Google Calendar or Outlook, or download an .ics file for Apple Calendar. Calendar entries include the scheduled lineup and set aside an estimated 90 minutes.",
+  },
+  {
+    date: "January 2027",
+    title: "Share a Lineup",
+    text: "Choose “Share lineup” to preview a graphic with the comics, date, time, and venue. Download it as a PNG for the group chat or share it directly on supported devices.",
+  },
+  {
     date: "September 2026",
     title: "Tickets for Specially Ticketed Shows",
     text: "Some shows, like special events, are ticketed through a partner such as Fever instead of the Comedy Cellar's reservation system. Those shows now say \"Get Tickets\" and take you straight to the ticket page, rather than a reservation form that can't book them.",
