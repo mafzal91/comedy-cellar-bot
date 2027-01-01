@@ -1,4 +1,5 @@
 import { LineUp, Show } from "../../types";
+import { normalizeShow } from "../Home/types";
 import { deriveShowDetails } from "../../utils/deriveShowDetails";
 import { useState } from "preact/hooks";
 import { Avatar } from "../../components/ui/Avatar";
@@ -6,9 +7,10 @@ import { Eyebrow } from "../../components/ui/Eyebrow";
 import { LineUpModal } from "./LineUpModal";
 
 export const ShowDetails = (props: { show: Show; lineUp: LineUp }) => {
-  const { roomName, max, description } = props.show;
+  const show = normalizeShow(props.show);
+  const { roomName, max, description } = show;
 
-  const { dateTime, date, time, reservedSeats } = deriveShowDetails(props.show);
+  const { dateTime, date, time, reservedSeats } = deriveShowDetails(show);
 
   const showInfo = [
     {
@@ -23,11 +25,11 @@ export const ShowDetails = (props: { show: Show; lineUp: LineUp }) => {
       label: "ROOM",
       value: roomName,
     },
-    {
-      label: "SEATS",
-      value: `${reservedSeats} / ${max}`,
-    },
   ];
+
+  if (reservedSeats >= 0) {
+    showInfo.push({ label: "SEATS", value: `${reservedSeats} / ${max}` });
+  }
 
   return (
     <div>
