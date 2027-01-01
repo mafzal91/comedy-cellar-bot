@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "preact-iso";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { histories, type Check } from "./history";
-import "../Stats/stats.css";
+import { statsUI, StatTiles, StatsTable } from "../../components/ui/Stats";
 
 const timeZone = "America/New_York";
 const formatter = new Intl.DateTimeFormat("en-US", {
@@ -27,8 +27,8 @@ function Timeline({
     ? Math.floor((latest.startsAt - firstFull.observedAt) / 60)
     : 0;
   return (
-    <article>
-      <h3>{latest.label}</h3>
+    <article className={statsUI.card}>
+      <h3 className={statsUI.heading}>{latest.label}</h3>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <strong className="font-display text-d-sm">
           {seats(latest.remaining)}
@@ -36,7 +36,7 @@ function Timeline({
         <span className="text-sm">Last checked {stamp(latest.observedAt)}</span>
       </div>
       {firstFull && (
-        <p>
+        <p className={statsUI.copy}>
           {initiallyFull
             ? "Already sold out at the first reported count"
             : "First observed sold out"}{" "}
@@ -45,7 +45,7 @@ function Timeline({
         </p>
       )}
       {reopenings > 0 && (
-        <p>
+        <p className={statsUI.copy}>
           Seats became available again{" "}
           {reopenings === 1 ? "once" : `${reopenings} times`}.
         </p>
@@ -54,28 +54,26 @@ function Timeline({
         <summary className="cursor-pointer font-bold py-2">
           View {timeline.length} {timeline.length === 1 ? "check" : "checks"}
         </summary>
-        <div className="scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Checked</th>
-                <th>Availability</th>
-                <th>Capacity</th>
-                <th>Change</th>
+        <StatsTable>
+          <thead>
+            <tr>
+              <th>Checked</th>
+              <th>Availability</th>
+              <th>Capacity</th>
+              <th>Change</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[...timeline].reverse().map((c) => (
+              <tr key={c.observedAt}>
+                <td>{stamp(c.observedAt)}</td>
+                <td>{seats(c.remaining)}</td>
+                <td>{c.capacity ?? "—"}</td>
+                <td>{c.event || "—"}</td>
               </tr>
-            </thead>
-            <tbody>
-              {[...timeline].reverse().map((c) => (
-                <tr key={c.observedAt}>
-                  <td>{stamp(c.observedAt)}</td>
-                  <td>{seats(c.remaining)}</td>
-                  <td>{c.capacity ?? "—"}</td>
-                  <td>{c.event || "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </StatsTable>
       </details>
     </article>
   );
@@ -103,16 +101,17 @@ export default function Availability() {
   });
   const rows = result.data ?? [];
   return (
-    <div className="stats mx-auto max-w-4xl">
+    <div className="min-w-0 mx-auto max-w-4xl">
       <PageHeader
         eyebrow="The Cellar Index"
         title="Availability history"
         subline="See when shows were first observed sold out and when seats opened up again. All times are local to New York."
       />
-      <div className="controls">
+      <div className={statsUI.controls}>
         <label>
           Show date{" "}
           <input
+            className={statsUI.input}
             type="date"
             value={date}
             onChange={(e) => {
@@ -121,39 +120,40 @@ export default function Availability() {
             }}
           />
         </label>
-        <a href={`/?date=${encodeURIComponent(date)}`}>Show listings</a>
-        <a href="/stats">Comic stats</a>
+        <a className={statsUI.link} href={`/?date=${encodeURIComponent(date)}`}>
+          Show listings
+        </a>
+        <a className={statsUI.link} href="/stats">
+          Comic stats
+        </a>
       </div>
-      <p>
+      <p className={statsUI.copy}>
         Scheduled checks stop at showtime. Counts can change between checks.
         Unknown means the venue supplied no usable count. Third-party ticket
         sales are excluded.
       </p>
       {result.isLoading ? (
-        <p role="status">Loading seat counts…</p>
+        <p className={statsUI.copy} role="status">
+          Loading seat counts…
+        </p>
       ) : result.isError ? (
-        <button onClick={() => result.refetch()}>
+        <button className={statsUI.button} onClick={() => result.refetch()}>
           Retry loading availability
         </button>
       ) : !rows.length ? (
-        <p role="status">
+        <p className={statsUI.copy} role="status">
           No checks recorded for this date. History starts with the first
           scheduled check for each show.
         </p>
       ) : (
         <>
-          <div className="tiles">
-            <div>
-              <strong>{rows.length}</strong>Shows tracked
-            </div>
-            <div>
-              <strong>{rows.filter((r) => r.firstFull).length}</strong>Seen sold
-              out
-            </div>
-            <div>
-              <strong>{rows.filter((r) => r.reopenings).length}</strong>Reopened
-            </div>
-          </div>
+          <StatTiles
+            items={[
+              ["Shows tracked", rows.length],
+              ["Seen sold out", rows.filter((r) => r.firstFull).length],
+              ["Reopened", rows.filter((r) => r.reopenings).length],
+            ]}
+          />
           {rows.map((history) => (
             <Timeline key={history.key} history={history} />
           ))}
