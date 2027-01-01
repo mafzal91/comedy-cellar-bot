@@ -1,6 +1,7 @@
 import { LineUp, Show } from "../../types";
 import { fetchLineUp, fetchShows } from "../../utils/api";
 
+import { ComparePanel, Alternatives } from "./Compare";
 import { Calendar } from "../../components/Calendar";
 import { Event } from "../../components/Event";
 import { EventLoader } from "../../components/EventLoader";
@@ -67,6 +68,10 @@ export default function Home() {
     }
   }, [query.date, route]);
 
+  const [selected, setSelected] = useState<number[]>([]);
+  useEffect(() => setSelected([]), [query.date, query.range]);
+  const remove = (id: number) =>
+    setSelected((ids) => ids.filter((other) => other !== id));
   const [filters, setFilters] = useState(defaults);
   const today = getToday();
   const tomorrow = addDays(today, 1);
@@ -186,7 +191,14 @@ export default function Home() {
         </aside>
 
         {/* Shows list */}
-        <section>
+        <section className="min-w-0">
+          <div id="compare" className="scroll-mt-4">
+            <ComparePanel
+              shows={allShows.filter((s) => selected.includes(s.id))}
+              lineups={lineUps}
+              onRemove={remove}
+            />
+          </div>
           <div className="mb-[18px] flex items-end justify-between gap-4">
             <h2 className="font-display text-d-sm tracking-cap text-text">
               Upcoming Shows
@@ -270,6 +282,45 @@ export default function Home() {
                             isLineUpLoading={group.loading}
                             isOpen={!!openShows[String(show.timestamp)]}
                             onToggle={() => toggleShow(String(show.timestamp))}
+                          />
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-2 pt-2 text-sm">
+                            <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={selected.includes(show.id)}
+                                disabled={
+                                  selected.length >= 3 &&
+                                  !selected.includes(show.id)
+                                }
+                                onChange={(e) =>
+                                  e.currentTarget.checked
+                                    ? setSelected((ids) => [...ids, show.id])
+                                    : remove(show.id)
+                                }
+                              />
+                              Compare
+                              <span className="sr-only"> {show.showName}</span>
+                            </label>
+                            {selected.includes(show.id) &&
+                              selected.length >= 2 && (
+                                <button
+                                  type="button"
+                                  className="underline font-bold"
+                                  onClick={() =>
+                                    document
+                                      .getElementById("compare")
+                                      ?.scrollIntoView()
+                                  }
+                                >
+                                  View comparison
+                                </button>
+                              )}
+                          </div>
+                          <Alternatives
+                            show={show}
+                            shows={allShows}
+                            lineups={lineUps}
+                            party={filters.party}
                           />
                         </li>
                       ))}
