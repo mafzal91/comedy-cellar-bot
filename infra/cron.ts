@@ -65,6 +65,6 @@ if ($app.stage === "prod" && process.env.ENABLE_AVAILABILITY_POLLING === "1") {
       link: [dbCreds.dbUrl],
       timeout: "45 seconds",
     },
-    schedule: "rate(5 minutes)",
+    schedule: "rate(15 minutes)",
   });
 }

@@ -75,62 +75,35 @@ describe("availability checks", () => {
   });
 });
 
-describe("tiered availability polling", () => {
-  const dates = Array.from({ length: 45 }, (_, i) =>
+describe("baseline availability polling", () => {
+  const dates = Array.from({ length: 37 }, (_, i) =>
     new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10),
   );
-  const day = (upcoming: string[]) =>
-    Array.from({ length: 288 }, (_, tick) =>
-      samplingDate(new Date(Date.UTC(2027, 0, 1, 5, tick * 5)), upcoming),
-    );
 
-  it("spends 288 checks across 30 dates at the intended intervals", () => {
-    const schedule = day(dates.slice(0, 30));
-    for (const [start, end, minutes] of [
-      [0, 1, 15],
-      [1, 2, 30],
-      [2, 5, 60],
-      [5, 11, 180],
-      [11, 30, 1140],
-    ]) {
-      const tier = dates.slice(start, end);
-      expect(schedule.filter((d) => d && tier.includes(d))).toHaveLength(
-        (1440 * tier.length) / minutes,
-      );
-      for (const date of tier) {
-        const ticks = schedule.flatMap((d, i) => (d === date ? [i] : []));
-        expect(ticks[0]).toBeLessThan(minutes / 5);
-        for (let i = 1; i < ticks.length; i++) {
-          expect(ticks[i] - ticks[i - 1]).toBe(minutes / 5);
-        }
-      }
-    }
+  it("covers every future date once in nine hours with 36 dates", () => {
+    const picks = Array.from({ length: 96 }, (_, tick) =>
+      samplingDate(new Date(Date.UTC(2027, 0, 1, 5, tick * 15)), dates),
+    );
+    expect(picks.slice(0, 36).sort()).toEqual(dates.slice(1));
+    expect(picks.slice(36)).toEqual(picks.slice(0, -36));
   });
 
-  it("redistributes empty tiers without treating a distant date as tomorrow", () => {
-    const sparse = [dates[2], dates[5], dates[40]];
-    const schedule = day(sparse);
-    expect(new Set(schedule)).toEqual(new Set(sparse));
-    const counts = sparse.map(
-      (date) => schedule.filter((d) => d === date).length,
+  it("leaves today to the hourly sync at New York midnight", () => {
+    const listings = dates.slice(0, 2);
+    expect(samplingDate(new Date("2027-01-02T04:45Z"), listings)).toBe(
+      dates[1],
     );
-    expect(counts).toEqual([120, 96, 72]);
     expect(
-      samplingDate(new Date("2027-01-02T05:00Z"), [dates[0]]),
+      samplingDate(new Date("2027-01-02T05:00Z"), listings),
     ).toBeUndefined();
     expect(samplingDate(new Date("2027-01-02T05:00Z"), [])).toBeUndefined();
   });
 
-  it("rotates through all distant dates even beyond a month", () => {
-    const schedule = day(dates.slice(0, 35));
-    expect(schedule.filter((d) => d && d >= dates[11]).sort()).toEqual(
-      dates.slice(11, 35),
+  it("rotates sparse listings across daylight saving changes", () => {
+    const sparse = ["2027-03-16", "2027-04-01", "2027-05-22"];
+    const picks = [0, 15, 30].map((minutes) =>
+      samplingDate(new Date(Date.UTC(2027, 2, 14, 6, 45 + minutes)), sparse),
     );
-  });
-
-  it("moves dates into the next tier at New York midnight", () => {
-    expect(samplingDate(new Date("2027-01-02T04:45Z"), dates)).toBe(dates[0]);
-    expect(samplingDate(new Date("2027-01-02T05:00Z"), dates)).toBe(dates[1]);
-    expect(samplingDate(new Date("2027-01-02T05:05Z"), dates)).toBe(dates[2]);
+    expect(picks.sort()).toEqual(sparse);
   });
 });
