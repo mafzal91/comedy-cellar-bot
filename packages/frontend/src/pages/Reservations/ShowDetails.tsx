@@ -1,7 +1,7 @@
-import { ShowExports } from "../Home/ShowExports";
 import { LineUp, Show } from "../../types";
 import { normalizeShow } from "../Home/types";
-import { deriveShowDetails } from "../../utils/deriveShowDetails";
+import { VenueGuide, venueAddress } from "../Home/VenueGuide";
+import { ShowExports } from "../Home/ShowExports";
 import { useState } from "preact/hooks";
 import { Avatar } from "../../components/ui/Avatar";
 import { Eyebrow } from "../../components/ui/Eyebrow";
@@ -9,16 +9,23 @@ import { LineUpModal } from "./LineUpModal";
 
 export const ShowDetails = (props: { show: Show; lineUp: LineUp }) => {
   const show = normalizeShow(props.show);
-  const { roomName, max, description } = show;
+  const { roomName, description } = show;
 
-  const { dateTime, date, time, reservedSeats } = deriveShowDetails(show);
+  const dateTime = new Date(show.timestamp * 1000);
 
   const showInfo = [
     {
       label: "DATE",
       value: (
         <time dateTime={dateTime.toISOString()}>
-          {date} · {time}
+          {dateTime.toLocaleString("en-US", {
+            timeZone: "America/New_York",
+            month: "long",
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit",
+            timeZoneName: "short",
+          })}
         </time>
       ),
     },
@@ -28,8 +35,8 @@ export const ShowDetails = (props: { show: Show; lineUp: LineUp }) => {
     },
   ];
 
-  if (reservedSeats >= 0) {
-    showInfo.push({ label: "SEATS", value: `${reservedSeats} / ${max}` });
+  if (show.totalGuests >= 0) {
+    showInfo.push({ label: "SEATS", value: `${show.totalGuests} / ${show.max}` });
   }
 
   return (
@@ -51,7 +58,12 @@ export const ShowDetails = (props: { show: Show; lineUp: LineUp }) => {
         ))}
       </dl>
 
-      <ShowExports show={props.show} lineUp={props.lineUp} />
+      <VenueGuide show={show} />
+      <ShowExports
+        show={show}
+        lineUp={props.lineUp}
+        address={venueAddress(show)}
+      />
       {props.lineUp && <LineUpDetails lineUp={props.lineUp} />}
     </div>
   );

@@ -1,3 +1,4 @@
+import { venueAddress } from "./VenueGuide";
 import { ShowExports } from "./ShowExports";
 import clsx from "clsx";
 import { ChevronDownIcon } from "@heroicons/react/20/solid";
@@ -187,7 +188,7 @@ export function CompactRow({
               No acts announced yet — check back for the lineup.
             </p>
           )}
-          <ShowExports show={show} lineUp={lineUp} />
+          <ShowExports address={venueAddress(show)} show={show} lineUp={lineUp} />
         </div>
       )}
     </div>

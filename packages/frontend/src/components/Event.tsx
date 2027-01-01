@@ -1,3 +1,4 @@
+import { venueAddress } from "../pages/Home/VenueGuide";
 import { ShowExports } from "../pages/Home/ShowExports";
 import clsx from "clsx";
 import {
@@ -224,7 +225,7 @@ export function Event(props: EventItemProps) {
               </div>
             </div>
           )}
-          <ShowExports show={props.show} lineUp={props.lineUp} />
+          <ShowExports address={venueAddress(props.show)} show={props.show} lineUp={props.lineUp} />
         </div>
       )}
     </article>
