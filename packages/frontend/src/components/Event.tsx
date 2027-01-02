@@ -2,6 +2,7 @@ import { VenueGuide, venueAddress } from "../pages/Home/VenueGuide";
 import { ShowActions, type CompareProps } from "../pages/Home/ShowActions";
 import { ShowExports } from "../pages/Home/ShowExports";
 import clsx from "clsx";
+import type { ComponentChildren } from "preact";
 import { ArrowTopRightOnSquareIcon } from "@heroicons/react/20/solid";
 
 import { Link } from "./Link";
@@ -16,6 +17,8 @@ type EventItemProps = CompareProps & {
   isLineUpLoading: boolean;
   isOpen: boolean;
   onToggle: () => void;
+  /** Extra sections rendered at the bottom of the card. */
+  children?: ComponentChildren;
 };
 
 export function Event(props: EventItemProps) {
@@ -204,6 +207,8 @@ export function Event(props: EventItemProps) {
           <VenueGuide show={props.show} />
         </div>
       )}
+
+      {props.children}
     </article>
   );
 }

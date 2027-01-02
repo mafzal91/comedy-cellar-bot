@@ -2,6 +2,7 @@ import { VenueGuide, venueAddress } from "./VenueGuide";
 import { ShowActions, type CompareProps } from "./ShowActions";
 import { ShowExports } from "./ShowExports";
 import clsx from "clsx";
+import type { ComponentChildren } from "preact";
 
 import { Link } from "../../components/Link";
 import { StatusPill } from "../../components/ui/StatusPill";
@@ -18,6 +19,8 @@ type CompactRowProps = CompareProps & {
   isLineUpLoading: boolean;
   isOpen: boolean;
   onToggle: () => void;
+  /** Extra sections rendered at the bottom of the card. */
+  children?: ComponentChildren;
 };
 
 /**
@@ -34,6 +37,7 @@ export function CompactRow({
   isComparing,
   compareDisabled,
   onCompare,
+  children,
 }: CompactRowProps) {
   const view = getShowView(show);
   const { acts } = lineUp;
@@ -189,6 +193,8 @@ export function CompactRow({
           <VenueGuide show={show} />
         </div>
       )}
+
+      {children}
     </div>
   );
 }
