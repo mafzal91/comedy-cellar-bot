@@ -830,6 +830,9 @@ export default function Index() {
         title="The Cellar Index"
         subline={note}
       />
+      <a className={`${statsUI.link} inline-block mt-3`} href="/availability">
+        Availability history →
+      </a>
       {!data?.length ? (
         <Loading query={query} />
       ) : (

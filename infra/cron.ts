@@ -56,3 +56,17 @@ new sst.aws.Cron("ComicNotificationCron", {
   },
   schedule: "cron(0/15 * * * ? *)",
 });
+
+// Only scheduled reads write history. Visitor traffic never triggers samples.
+if ($app.stage === "prod" && process.env.ENABLE_AVAILABILITY_POLLING === "1") {
+  new sst.aws.Cron("AvailabilityCron", {
+    job: {
+      handler: "packages/functions/cron/availabilityCron.handler",
+      link: [dbCreds.dbUrl],
+      environment: { CELLAR_SOURCE: "availability" },
+      timeout: "45 seconds",
+    },
+    // Stagger away from the hourly sync and discovery jobs.
+    schedule: "cron(10,40 * * * ? *)",
+  });
+}

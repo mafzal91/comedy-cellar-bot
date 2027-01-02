@@ -1,11 +1,34 @@
+import { db } from "./database";
+import { snapshot } from "./availability";
+import { availability } from "./sql/availability.sql";
 import { fetchShows } from "./fetchShows";
 import { createRooms } from "./models/room";
 import { createShows, Show } from "./models/show";
 import { enqueueNewShows } from "./models/newShowQueue";
 import { sendEmail } from "./email";
 
-export const handleShowDetails = async ({ date }: { date: string }) => {
+export const handleShowDetails = async ({
+  date,
+  scheduled = false,
+}: {
+  date: string;
+  scheduled?: boolean;
+}) => {
   const showsData = await fetchShows(date);
+
+  if (scheduled && showsData?.shows?.length) {
+    try {
+      const rows = snapshot(
+        date,
+        showsData.shows,
+        Math.floor(Date.now() / 1000),
+      );
+      if (rows.length)
+        await db.insert(availability).values(rows).onConflictDoNothing();
+    } catch (error) {
+      console.error("Availability snapshot failed", error);
+    }
+  }
 
   const shows = (showsData?.shows ?? []).map((show) => {
     return new Show(show);
@@ -39,7 +62,7 @@ export const handleShowDetails = async ({ date }: { date: string }) => {
         const insertedIds = new Set(
           createShowsResult.value
             .filter((row) => row.inserted)
-            .map((row) => row.id)
+            .map((row) => row.id),
         );
         await Promise.allSettled(
           shows
@@ -50,10 +73,10 @@ export const handleShowDetails = async ({ date }: { date: string }) => {
                 message: JSON.stringify(
                   { date, roomName: show.roomName, ...show },
                   null,
-                  2
+                  2,
                 ),
-              })
-            )
+              }),
+            ),
         );
       }
     }
