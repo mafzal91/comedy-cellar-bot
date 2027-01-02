@@ -2,7 +2,7 @@ import { LineUp, Show } from "../../types";
 import { fetchLineUp, fetchShows } from "../../utils/api";
 
 import { ComparePanel, Alternatives } from "./Compare";
-import { VenueGuide } from "./VenueGuide";
+import { CompareTray, MAX_COMPARE } from "./ShowActions";
 import { Calendar } from "../../components/Calendar";
 import { Event } from "../../components/Event";
 import { EventLoader } from "../../components/EventLoader";
@@ -259,7 +259,6 @@ export default function Home() {
                           Status
                         </span>
                         <span />
-                        <span />
                       </div>
                     )}
                     <ol
@@ -283,57 +282,17 @@ export default function Home() {
                             isLineUpLoading={group.loading}
                             isOpen={!!openShows[String(show.timestamp)]}
                             onToggle={() => toggleShow(String(show.timestamp))}
+                            isComparing={selected.includes(show.id)}
+                            compareDisabled={
+                              selected.length >= MAX_COMPARE &&
+                              !selected.includes(show.id)
+                            }
+                            onCompare={() =>
+                              selected.includes(show.id)
+                                ? remove(show.id)
+                                : setSelected((ids) => [...ids, show.id])
+                            }
                           />
-                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-2 pt-2 text-sm">
-                            <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={selected.includes(show.id)}
-                                disabled={
-                                  selected.length >= 3 &&
-                                  !selected.includes(show.id)
-                                }
-                                onChange={(e) =>
-                                  e.currentTarget.checked
-                                    ? setSelected((ids) => [...ids, show.id])
-                                    : remove(show.id)
-                                }
-                              />
-                              Compare
-                              <span className="sr-only"> {show.showName}</span>
-                            </label>
-                            {selected.includes(show.id) &&
-                              selected.length >= 2 && (
-                                <button
-                                  type="button"
-                                  className="underline font-bold"
-                                  onClick={() =>
-                                    document
-                                      .getElementById("compare")
-                                      ?.scrollIntoView()
-                                  }
-                                >
-                                  View comparison
-                                </button>
-                              )}
-                            <button
-                              type="button"
-                              className="font-semibold underline decoration-brand underline-offset-4"
-                              aria-expanded={
-                                !!openShows[String(show.timestamp)]
-                              }
-                              onClick={() => toggleShow(String(show.timestamp))}
-                            >
-                              {openShows[String(show.timestamp)]
-                                ? "Hide details"
-                                : "Lineup, calendar & directions"}
-                            </button>
-                          </div>
-                          {openShows[String(show.timestamp)] && (
-                            <div className="p-2">
-                              <VenueGuide show={show} />
-                            </div>
-                          )}
                           <Alternatives
                             show={show}
                             shows={allShows}
@@ -365,6 +324,13 @@ export default function Home() {
               </div>
             ))
           )}
+          <CompareTray
+            count={selected.length}
+            onClear={() => setSelected([])}
+            onView={() =>
+              document.getElementById("compare")?.scrollIntoView()
+            }
+          />
         </section>
       </div>
     </div>

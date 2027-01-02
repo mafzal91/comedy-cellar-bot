@@ -1,10 +1,8 @@
-import { venueAddress } from "../pages/Home/VenueGuide";
+import { VenueGuide, venueAddress } from "../pages/Home/VenueGuide";
+import { ShowActions, type CompareProps } from "../pages/Home/ShowActions";
 import { ShowExports } from "../pages/Home/ShowExports";
 import clsx from "clsx";
-import {
-  ChevronDownIcon,
-  ArrowTopRightOnSquareIcon,
-} from "@heroicons/react/20/solid";
+import { ArrowTopRightOnSquareIcon } from "@heroicons/react/20/solid";
 
 import { Link } from "./Link";
 import { Act } from "./Act";
@@ -12,7 +10,7 @@ import { ProgressBar } from "./ui/ProgressBar";
 import { Show, LineUp } from "../types";
 import { getShowView } from "../pages/Home/types";
 
-type EventItemProps = {
+type EventItemProps = CompareProps & {
   show: Show;
   lineUp: LineUp;
   isLineUpLoading: boolean;
@@ -41,7 +39,12 @@ export function Event(props: EventItemProps) {
   };
 
   return (
-    <article className="group overflow-hidden rounded-card border-hair border-line bg-surface shadow-block transition hover:-translate-x-px hover:-translate-y-px hover:shadow-block-lg">
+    <article
+      className={clsx(
+        "group overflow-hidden rounded-card border-hair bg-surface shadow-block transition hover:-translate-x-px hover:-translate-y-px hover:shadow-block-lg",
+        props.isComparing ? "border-brand" : "border-line"
+      )}
+    >
       {/* Clickable header: time stub + body */}
       <div className="flex cursor-pointer" onClick={handleToggle}>
         {/* Time stub */}
@@ -95,25 +98,6 @@ export function Event(props: EventItemProps) {
                   />
                 </Link>
               )}
-              <button
-                type="button"
-                disabled={isLineUpLoading}
-                aria-expanded={isOpen}
-                aria-label={isOpen ? "Hide lineup" : "Show lineup"}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onToggle();
-                }}
-                className="grid size-8 place-items-center rounded-full border-hair border-line text-muted outline-none transition hover:bg-track hover:text-text disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              >
-                <ChevronDownIcon
-                  className={clsx(
-                    "size-4 transition-transform",
-                    isOpen && "rotate-180"
-                  )}
-                  aria-hidden="true"
-                />
-              </button>
             </div>
             <h3
               className="min-w-0 font-sans text-lead font-extrabold text-text sm:order-1"
@@ -151,7 +135,7 @@ export function Event(props: EventItemProps) {
                   Reservations closed
                 </span>
               )}
-              <div className="flex items-center gap-2 sm:hidden">
+              <div className="flex items-center gap-2 empty:hidden sm:hidden">
                 {view.reservable && !view.external && (
                   <Link
                     href={reservationUrl}
@@ -168,30 +152,21 @@ export function Event(props: EventItemProps) {
                     />
                   </Link>
                 )}
-                <button
-                  type="button"
-                  disabled={isLineUpLoading}
-                  aria-expanded={isOpen}
-                  aria-label={isOpen ? "Hide lineup" : "Show lineup"}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onToggle();
-                  }}
-                  className="grid size-8 place-items-center rounded-full border-hair border-line text-muted outline-none transition hover:bg-track hover:text-text disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                >
-                  <ChevronDownIcon
-                    className={clsx(
-                      "size-4 transition-transform",
-                      isOpen && "rotate-180"
-                    )}
-                    aria-hidden="true"
-                  />
-                </button>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      <ShowActions
+        showName={props.show.showName}
+        isComparing={props.isComparing}
+        compareDisabled={props.compareDisabled}
+        onCompare={props.onCompare}
+        isLineUpLoading={isLineUpLoading}
+        isOpen={isOpen}
+        onToggle={onToggle}
+      />
 
       {/* Fused lineup panel */}
       {isOpen && (
@@ -226,6 +201,7 @@ export function Event(props: EventItemProps) {
             </div>
           )}
           <ShowExports address={venueAddress(props.show)} show={props.show} lineUp={props.lineUp} />
+          <VenueGuide show={props.show} />
         </div>
       )}
     </article>

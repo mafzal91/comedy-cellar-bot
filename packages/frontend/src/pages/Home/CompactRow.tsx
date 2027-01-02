@@ -1,7 +1,7 @@
-import { venueAddress } from "./VenueGuide";
+import { VenueGuide, venueAddress } from "./VenueGuide";
+import { ShowActions, type CompareProps } from "./ShowActions";
 import { ShowExports } from "./ShowExports";
 import clsx from "clsx";
-import { ChevronDownIcon } from "@heroicons/react/20/solid";
 
 import { Link } from "../../components/Link";
 import { StatusPill } from "../../components/ui/StatusPill";
@@ -10,9 +10,9 @@ import { Avatar } from "../../components/ui/Avatar";
 import { LineUp, Show } from "../../types";
 import { getShowView } from "./types";
 
-export const GRID = "grid-cols-[54px_minmax(0,1fr)_auto_20px] gap-2.5 sm:grid-cols-[62px_minmax(0,1fr)_104px_88px_108px_26px] sm:gap-4";
+export const GRID = "grid-cols-[54px_minmax(0,1fr)_auto] gap-2.5 sm:grid-cols-[62px_minmax(0,1fr)_104px_88px_108px] sm:gap-4";
 
-type CompactRowProps = {
+type CompactRowProps = CompareProps & {
   show: Show;
   lineUp: LineUp;
   isLineUpLoading: boolean;
@@ -31,6 +31,9 @@ export function CompactRow({
   isLineUpLoading,
   isOpen,
   onToggle,
+  isComparing,
+  compareDisabled,
+  onCompare,
 }: CompactRowProps) {
   const view = getShowView(show);
   const { acts } = lineUp;
@@ -44,7 +47,12 @@ export function CompactRow({
     acts.length > 0 ? `Tonight's Lineup · ${acts.length} acts` : "Lineup";
 
   return (
-    <div className="overflow-hidden rounded-[10px] border-hair border-line bg-surface shadow-block-sm transition hover:-translate-x-px hover:-translate-y-px hover:shadow-block">
+    <div
+      className={clsx(
+        "overflow-hidden rounded-[10px] border-hair bg-surface shadow-block-sm transition hover:-translate-x-px hover:-translate-y-px hover:shadow-block",
+        isComparing ? "border-brand" : "border-line"
+      )}
+    >
       {/* Row */}
       <div
         onClick={isLineUpLoading ? undefined : onToggle}
@@ -127,28 +135,17 @@ export function CompactRow({
             </span>
           )}
         </div>
-
-        {/* Chevron */}
-        <button
-          type="button"
-          disabled={isLineUpLoading}
-          aria-expanded={isOpen}
-          aria-label={isOpen ? "Hide lineup" : "Show lineup"}
-          onClick={(event: MouseEvent) => {
-            event.stopPropagation();
-            onToggle();
-          }}
-          className="grid cursor-pointer place-items-center justify-self-center outline-none disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-        >
-          <ChevronDownIcon
-            aria-hidden="true"
-            className={clsx(
-              "size-3.5 text-text transition-transform",
-              isOpen && "rotate-180"
-            )}
-          />
-        </button>
       </div>
+
+      <ShowActions
+        showName={show.showName}
+        isComparing={isComparing}
+        compareDisabled={compareDisabled}
+        onCompare={onCompare}
+        isLineUpLoading={isLineUpLoading}
+        isOpen={isOpen}
+        onToggle={onToggle}
+      />
 
       {/* Fused lineup panel */}
       {isOpen && (
@@ -189,6 +186,7 @@ export function CompactRow({
             </p>
           )}
           <ShowExports address={venueAddress(show)} show={show} lineUp={lineUp} />
+          <VenueGuide show={show} />
         </div>
       )}
     </div>
