@@ -12,6 +12,9 @@ node_modules
 .DS_Store
 
 # local env files
+/.env
+/.env.*
+!/.env.template
 .env*.local
 
 # generated email previews (scripts/preview-new-shows-email.tsx)
