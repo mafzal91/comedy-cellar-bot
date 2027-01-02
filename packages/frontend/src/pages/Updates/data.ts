@@ -13,7 +13,7 @@ export const updates: Update[] = [
   {
     date: "January 2027",
     title: "Compare Shows Side by Side",
-    text: "Check Compare on up to three shows to see their times, venues, cover charges, seat availability, and lineups side by side. Comics on more than one of your selected lineups are underlined.",
+    text: "Choose Compare at the bottom of up to three show cards to see their times, venues, cover charges, seat availability, and lineups side by side. Comics on more than one of your selected lineups are underlined.",
   },
   {
     date: "January 2027",
