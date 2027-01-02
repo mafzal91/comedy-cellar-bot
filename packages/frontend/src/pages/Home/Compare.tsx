@@ -1,3 +1,4 @@
+import { ChevronDownIcon } from "@heroicons/react/20/solid";
 import type { ComponentChildren } from "preact";
 import { Link } from "../../components/Link";
 import type { LineUp, Show } from "../../types";
@@ -188,16 +189,20 @@ export function Alternatives({
     Date.now() / 1000,
   );
   return (
-    <details className="mt-2 px-2 text-caption">
-      <summary className="cursor-pointer font-bold underline decoration-brand decoration-2 underline-offset-4">
+    <details className="group/alternatives border-t-[1.5px] border-dashed border-line text-caption">
+      <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-3 px-3.5 font-sans text-[12px] font-semibold text-muted transition-colors hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
         Other shows to try
+        <ChevronDownIcon
+          aria-hidden="true"
+          className="size-4 transition-transform group-open/alternatives:rotate-180"
+        />
       </summary>
       {!matches.length ? (
-        <p className="mt-2">
+        <p className="border-t border-track bg-bg px-3.5 py-3">
           No matching alternatives in these listings. Try another date.
         </p>
       ) : (
-        <ul className="mt-2 divide-y divide-track rounded-card border-hair border-line bg-surface px-3">
+        <ul className="divide-y divide-track border-t border-track bg-bg px-3.5">
           {matches.map(({ show: option, shared }) => (
             <li
               key={option.id}

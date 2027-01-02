@@ -298,13 +298,14 @@ export default function Home() {
                                 ? remove(show.id)
                                 : setSelected((ids) => [...ids, show.id])
                             }
-                          />
-                          <Alternatives
-                            show={show}
-                            shows={allShows}
-                            lineups={lineUps}
-                            party={filters.party}
-                          />
+                          >
+                            <Alternatives
+                              show={show}
+                              shows={allShows}
+                              lineups={lineUps}
+                              party={filters.party}
+                            />
+                          </Card>
                         </li>
                       ))}
                     </ol>

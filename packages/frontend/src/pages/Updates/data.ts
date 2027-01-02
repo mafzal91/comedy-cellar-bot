@@ -18,7 +18,7 @@ export const updates: Update[] = [
   {
     date: "January 2027",
     title: "Find Alternatives to Sold-Out Shows",
-    text: "Missed out on a show? Open “Other shows to try” below a sold-out listing to see nearby showtimes and spot comics who are also on your original lineup.",
+    text: "Missed out on a show? Open “Other shows to try” at the bottom of a sold-out show card to see nearby showtimes and spot comics who are also on your original lineup.",
   },
   {
     date: "January 2027",
